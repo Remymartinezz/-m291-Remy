@@ -191,11 +191,9 @@
     const quoi = alerte && n.urgent ? 'Urgent' : n.cats[0];
     return '<li' + (alerte && n.unread ? ' class="notif notif--unread"' : '') + '><button class="card carte-fil" data-action="open" data-id="' + n.id + '">' +
       '<span class="carte-fil__tete">' + pastille(n) +
-        '<span class="carte-fil__qui"><b>' + n.ticker + '</b><span>' + n.cats[0] + ' · ' + n.age + '</span></span>' +
-        courbe(n) + '<span class="carte-fil__chiffre">' + delta(n.change) + '</span></span>' +
+        '<span class="carte-fil__qui"><b>' + n.company + '</b><span>' + (quoi === n.ticker ? n.ticker : n.ticker + ' · ' + quoi) + ' · ' + n.age + '</span></span>' +
+        '<span class="carte-fil__chiffre">' + delta(n.change) + '</span></span>' +
       '<h3 class="card__title">' + marque + titreCourt(n.title) + '</h3>' +
-      '<span class="card__teaser">' + n.teaser + '</span>' +
-      '<span class="carte-fil__bas">' + n.trust + ' % fiabilité</span>' +
     '</button></li>';
   }
 
@@ -237,13 +235,25 @@
 
   // Zone « résultats » : seule cette partie change quand on filtre ou qu'on tape
   // « À la une » : la première actualité du fil, en grand
+  // Couleur principale de chaque entreprise (chartes publiques), pour le fond d'À la une
+  const MARQUES = { UBSG: '#c4001a', NESN: '#5a4a3c', NOVN: '#0460a9', ABBN: '#d4000d', ROG: '#0b41cd', ZURN: '#2167ae', SREN: '#1f5f4f', LOGN: '#007fa8', SCMN: '#1a2a6c', SIKA: '#b88a00', GIVN: '#a30330', PGHN: '#7a1f2b', LONN: '#0f2f5f', HOLN: '#0a3a6b', UHR: '#2b2b2b', CFR: '#3d3d3d', BNS: '#a11', SMI: '#c8102e' };
+
+  // À la une : jusqu'à 3 actualités, à faire glisser (défilement natif, accrochage CSS)
+  function carrouselUne(unes) {
+    if (!unes.length) return '';
+    return '<section class="carrousel" aria-label="À la une" aria-roledescription="carrousel">' +
+      '<div class="carrousel__piste" id="carrousel">' + unes.map((n, i) => '<div class="carrousel__page" role="group" aria-label="' + (i + 1) + ' sur ' + unes.length + '">' + carteUne(n) + '</div>').join('') + '</div>' +
+      (unes.length > 1 ? '<div class="carrousel__points" aria-hidden="true">' + unes.map((n, i) => '<span' + (i === 0 ? ' class="actif"' : '') + '></span>').join('') + '</div>' : '') +
+    '</section>';
+  }
+
   function carteUne(n) {
-    return '<button class="une" data-action="open" data-id="' + n.id + '">' +
-      '<span class="une__haut"><span class="kicker">À la une · ' + n.cats[0] + '</span><span class="card__meta">' + n.age + '</span></span>' +
+    return '<button class="une" style="--marque:' + (MARQUES[n.ticker] || '#1c2a40') + '" data-action="open" data-id="' + n.id + '">' +
+      '<span class="une__haut"><span class="kicker">' + n.cats[0] + '</span><span class="card__meta">' + n.age + '</span></span>' +
+      '<span class="une__societe">' + pastille(n) + '<span><b>' + n.ticker + '</b> ' + n.company + '</span></span>' +
+      '<span class="une__grand">' + delta(n.change) + '</span>' +
+      courbe(n) +
       '<h2 class="une__titre">' + n.title + '</h2>' +
-      '<span class="une__fait">' + n.fait + '</span>' +
-      '<span class="une__chiffres"><span class="une__societe">' + pastille(n) + '<span><b>' + n.ticker + '</b>' + n.company + '</span></span>' +
-        '<span class="une__cours">' + courbe(n) + delta(n.change) + '</span></span>' +
     '</button>';
   }
 
@@ -260,13 +270,13 @@
     const ecartJours = (n) => Math.round((ref - new Date(n.dateIso)) / 86400000);
     const reste = list.slice();
     // À la une : l'actualité la plus importante pour l'utilisateur (ordre « pertinence puis date »)
-    const une = state.filter === 'Pour vous' ? reste.shift() : null;
+    const unes = reste.splice(0, reste.length > 4 ? 3 : 1);   // chaque filtre a ses 3 actualités en tête
     const periodes = [
       { titre: 'Aujourd’hui', fiches: reste.filter((n) => ecartJours(n) === 0), rendu: (l) => '<ul class="feed">' + l.map((n) => card(n)).join('') + '</ul>' },
       { titre: 'Hier', fiches: reste.filter((n) => ecartJours(n) === 1), rendu: (l) => '<ul class="feed">' + l.map((n) => card(n)).join('') + '</ul>' },
       { titre: 'Cette semaine', fiches: reste.filter((n) => ecartJours(n) > 1), rendu: (l) => '<ul class="breves">' + l.map(breve).join('') + '</ul>' }
     ];
-    return (une ? carteUne(une) : '') + periodes.filter((p) => p.fiches.length).map((p) =>
+    return carrouselUne(unes) + filterTabs() + periodes.filter((p) => p.fiches.length).map((p) =>
       '<section class="periode"><h2 class="periode__titre">' + p.titre + '<span>' + p.fiches.length + '</span></h2>' + p.rendu(p.fiches) + '</section>').join('');
   }
 
@@ -284,6 +294,8 @@
   }
 
   function viewHome() {
+    // Version Après : on arrive directement sur À la une ; le titre reste pour les lecteurs d'écran
+    if (editorial()) return '<h1 class="sr-only">L’essentiel du jour</h1><div class="results" id="results">' + resultsHome() + '</div>';
     return '<h1 class="section-title">L’essentiel du jour</h1><p class="dateline">' + libelleJour() + '</p>' + filterTabs() +
       '<div class="results" id="results">' + resultsHome() + '</div>';
   }
@@ -381,7 +393,7 @@
     const unread = NEWS.filter((n) => n.unread).length;
     const tab = (route, ic, label, badge) =>
       '<button class="tab" data-action="route" data-route="' + route + '"' + (state.route === route ? ' aria-current="page"' : '') + '>' +
-      icon(ic) + label + (badge ? '<span class="tab__badge">' + badge + '<span class="sr-only"> non lues</span></span>' : '') + '</button>';
+      icon(ic) + '<span class="tab__label">' + label + '</span>' + (badge ? '<span class="tab__badge">' + badge + '<span class="sr-only"> non lues</span></span>' : '') + '</button>';
     return tab('home', 'home', 'Fil') + tab('notifs', 'bell', 'Alertes', unread) + tab('settings', 'sliders', 'Paramètres');
   }
 
@@ -931,3 +943,20 @@
     }                                                             // sinon : les lettres restent visibles
   }, true);
 })();
+// Carrousel « À la une » : le point actif suit la carte visible
+document.addEventListener('scroll', (e) => {
+  const piste = e.target;
+  if (!piste.classList || !piste.classList.contains('carrousel__piste')) return;
+  const i = Math.round(piste.scrollLeft / piste.clientWidth);
+  const points = piste.parentElement.querySelectorAll('.carrousel__points span');
+  points.forEach((p, k) => p.classList.toggle('actif', k === i));
+}, true);
+
+// Filtres : après un clic, la pastille active reste visible dans la barre qui défile
+document.addEventListener('click', (e) => {
+  if (!e.target.closest || !e.target.closest('.filter')) return;
+  requestAnimationFrame(() => {
+    const actif = document.querySelector('.filter[aria-pressed="true"]');
+    if (actif) actif.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'instant' });
+  });
+});

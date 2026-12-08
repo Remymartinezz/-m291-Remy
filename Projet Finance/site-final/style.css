@@ -1322,3 +1322,154 @@ html[data-version="apres"] .une__societe .monogram.has-logo { width: 44px; }
 /* Survol de « À la une » : elle garde son bleu nuit (la règle « pas de fond au survol » l'effaçait) */
 html[data-version="apres"] .une:hover { background: var(--color-nuit); }
 html[data-version="apres"][data-theme="dark"] .une:hover { background: #16243a; }
+
+/* ==========================================================================
+   ZONES NETTES (réf. portefeuille : épuré, gros contraste, peu d'éléments)
+   1 zone sombre en tête avec UN gros chiffre ; puis des blocs gris de taille fixe.
+   ========================================================================== */
+html[data-version="apres"] { --bloc: #f1f2f4; }
+html[data-version="apres"][data-theme="dark"] { --bloc: #1b1d22; }
+
+/* À la une : la zone sombre, centrée, avec le chiffre en très grand */
+html[data-version="apres"] .une {
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--space-2);
+  padding: var(--space-4) var(--space-4) var(--space-5); border-radius: 28px;
+  background: linear-gradient(180deg, #1c2a40 0%, var(--color-nuit) 100%);
+}
+html[data-version="apres"] .une:hover { background: linear-gradient(180deg, #22324c 0%, var(--color-nuit) 100%); }
+html[data-version="apres"] .une__haut { align-self: stretch; display: flex; justify-content: space-between; }
+html[data-version="apres"] .une__societe { display: inline-flex; align-items: center; gap: 8px; margin-top: var(--space-2); font-size: 15px; }
+html[data-version="apres"] .une__societe b { font-weight: 600; }
+html[data-version="apres"] .une__grand .delta,
+html[data-version="apres"] .une__grand .delta--up,
+html[data-version="apres"] .une__grand .delta--down {
+  background: none; padding: 0; font-size: 56px; font-weight: 600; letter-spacing: -.02em; line-height: 1.05; color: #fff;
+}
+html[data-version="apres"] .une__grand .delta svg { width: .32em; height: .32em; margin-right: .12em; vertical-align: .18em; }
+html[data-version="apres"] .une__grand .delta--up svg { fill: #9cc2f0; }
+html[data-version="apres"] .une__grand .delta--down svg { fill: #f2a29a; }
+html[data-version="apres"] .une > .courbe { width: 100%; height: 48px; stroke-width: 2; opacity: 1; margin: var(--space-1) 0; }
+html[data-version="apres"] .une__titre { font-size: 20px; line-height: 1.25; font-weight: 600; margin: 0; max-width: 26ch; }
+
+/* Cartes : blocs gris, coins ronds, même hauteur de ligne de tête pour toutes */
+html[data-version="apres"] .feed { gap: 10px; }
+html[data-version="apres"] .card.carte-fil {
+  background: var(--bloc); border-radius: 18px; padding: 14px 16px 16px; gap: 10px;
+}
+html[data-version="apres"] .card.carte-fil:hover { background: var(--bloc); filter: brightness(.97); }
+html[data-version="apres"] .carte-fil__tete { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 12px; margin: 0; min-height: 44px; }
+html[data-version="apres"] .carte-fil__tete .monogram,
+html[data-version="apres"] .carte-fil__tete .monogram.has-logo { width: 44px; height: 44px; border-radius: 50%; }
+html[data-version="apres"] .carte-fil__tete .monogram:not(.has-logo) { display: block; visibility: hidden; }
+html[data-version="apres"] .carte-fil__tete .monogram__logo { inset: 7px; width: 30px; height: 30px; }
+html[data-version="apres"] .carte-fil__qui b { font-size: 15px; font-weight: 600; white-space: normal; }
+html[data-version="apres"] .carte-fil__qui span { font-size: 12px; }
+/* Le chiffre à droite, sans pastille : gros et net, comme un montant */
+html[data-version="apres"] .carte-fil__chiffre .delta { background: none; padding: 0; font-size: 17px; font-weight: 600; }
+html[data-version="apres"] .carte-fil__chiffre .delta--up { color: var(--color-text); }
+html[data-version="apres"] .carte-fil .card__title { font-size: 16px; font-weight: 500; margin: 0; padding-left: 56px; }
+html[data-version="apres"] .carte-fil .card__title { padding-left: 0; }
+html[data-version="apres"] .carte-fil__tete .monogram__logo { inset: 5px; width: 34px; height: 34px; }
+
+/* ==========================================================================
+   ARRIVÉE DIRECTE + NAVIGATION EN PILULE (version Après)
+   ========================================================================== */
+/* À la une arrive en premier : plus haute, chiffre encore plus grand */
+html[data-version="apres"] .une { margin-top: var(--space-2); padding: var(--space-4) var(--space-4) var(--space-6, 40px); gap: var(--space-3); min-height: 380px; justify-content: center; }
+html[data-version="apres"] .une__grand .delta,
+html[data-version="apres"] .une__grand .delta--up,
+html[data-version="apres"] .une__grand .delta--down { font-size: 68px; }
+html[data-version="apres"] .une > .courbe { height: 64px; }
+html[data-version="apres"] .une__titre { font-size: 22px; }
+html[data-version="apres"] .une + .filters { margin-top: var(--space-4); }
+
+/* Barre du bas : icônes seules, regroupées dans une pilule sombre au centre */
+html[data-version="apres"] .tabbar {
+  left: 50%; right: auto; bottom: 14px; transform: translateX(-50%);
+  width: auto; padding: 6px; border: 0; border-radius: 999px;
+  background: #15171c; box-shadow: 0 8px 24px rgba(0,0,0,.18);
+}
+html[data-version="apres"] .tabbar__tabs { display: flex; gap: 4px; }
+html[data-version="apres"] .tab-indicator { display: none; }
+html[data-version="apres"] .tab {
+  width: 52px; height: 44px; min-height: 0; padding: 0; border-radius: 999px;
+  display: grid; place-items: center; color: #8d929c;
+}
+html[data-version="apres"] .tab::before { display: none; }
+html[data-version="apres"] .tab[aria-current="page"] { background: #2b2f37; color: #fff; }
+html[data-version="apres"] .tab__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+html[data-version="apres"] .tab__badge { top: 4px; left: calc(50% + 6px); background: var(--color-primary); color: #fff; }
+html[data-version="apres"][data-theme="dark"] .tabbar { background: #2a2d34; }
+html[data-version="apres"][data-theme="dark"] .tab[aria-current="page"] { background: #3d414a; }
+/* Le fil ne passe plus sous une barre pleine largeur : marge pour la pilule */
+html[data-version="apres"] .results { padding-bottom: 96px; }
+
+/* Logo Sentia en sombre : pas d'inversion à la main (la silhouette blanche perd ses détails).
+   Il garde son dessin d'origine, posé sur une pastille claire. */
+html[data-version="apres"][data-theme="dark"] .brand__mark { color: #111; background: #f4f5f7; border-radius: 12px; padding: 6px; box-sizing: content-box; width: 36px; }
+
+/* ==========================================================================
+   CARROUSEL À LA UNE + BARRE DU HAUT DISCRÈTE (version Après)
+   ========================================================================== */
+.carrousel { margin-top: var(--space-1); }
+.carrousel__piste {
+  display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory;
+  scrollbar-width: none; overscroll-behavior-x: contain;
+}
+.carrousel__piste::-webkit-scrollbar { display: none; }
+.carrousel__page { flex: 0 0 100%; scroll-snap-align: start; display: flex; }
+.carrousel__page .une { flex: 1; margin-top: 0; }
+.carrousel__points { display: flex; justify-content: center; gap: 6px; margin-top: 12px; }
+.carrousel__points span { width: 6px; height: 6px; border-radius: 3px; background: var(--color-hairline, #d5d8de); transition: width 200ms ease, background 200ms ease; }
+.carrousel__points span.actif { width: 18px; background: var(--color-text); }
+html[data-version="apres"] .carrousel + .filters { margin-top: var(--space-3); }
+
+/* Le gros chiffre : le signe suffit, pas de triangle */
+html[data-version="apres"] .une__grand .delta svg { display: none; }
+
+/* Barre du haut : petite et discrète, le contenu passe devant */
+html[data-version="apres"] .masthead { padding-top: 10px; padding-bottom: 4px; border-bottom: 0; box-shadow: none; }
+html[data-version="apres"] .masthead__row { min-height: 36px; }
+html[data-version="apres"] .brand__mark { width: 26px; opacity: .75; }
+html[data-version="apres"] .masthead .icon-btn { width: 36px; height: 36px; color: var(--color-text-muted); }
+html[data-version="apres"] .masthead .icon-btn svg { width: 18px; height: 18px; }
+html[data-version="apres"][data-theme="dark"] .brand__mark { width: 22px; padding: 4px; border-radius: 8px; opacity: .9; }
+@media (prefers-reduced-motion: reduce) { .carrousel__piste { scroll-behavior: auto; } .carrousel__points span { transition: none; } }
+
+/* ==========================================================================
+   À LA UNE : UNE SEULE PILULE, COULEUR DE L'ENTREPRISE ; FILTRES EN PASTILLES
+   ========================================================================== */
+/* Le carrousel est la pilule : coins ronds et débordement coupés sur le conteneur,
+   les pages glissent à l'intérieur sans espace entre elles. Marge extérieure réduite. */
+html[data-version="apres"] .carrousel { margin-inline: calc(12px - var(--gutter)); }
+html[data-version="apres"] .carrousel__piste { gap: 0; border-radius: 28px; overflow-x: auto; overflow-y: hidden; }
+html[data-version="apres"] .carrousel__page .une { border-radius: 0; }
+/* Dégradé : couleur de l'entreprise en haut, assombrie, vers un fond presque noir en bas */
+html[data-version="apres"] .une,
+html[data-version="apres"] .une:hover {
+  background: linear-gradient(165deg, color-mix(in srgb, var(--marque, #1c2a40) 85%, #000) 0%, #0c0f14 78%);
+}
+html[data-version="apres"][data-theme="dark"] .une,
+html[data-version="apres"][data-theme="dark"] .une:hover {
+  background: linear-gradient(165deg, color-mix(in srgb, var(--marque, #1c2a40) 70%, #000) 0%, #0c0f14 78%);
+}
+html[data-version="apres"] .une .kicker { color: rgba(255,255,255,.8); }
+html[data-version="apres"] .une .card__meta { color: rgba(255,255,255,.6); }
+html[data-version="apres"] .une .courbe--up,
+html[data-version="apres"] .une .courbe--down,
+html[data-version="apres"] .une .courbe--flat { stroke: rgba(255,255,255,.85); }
+
+/* Filtres comme une barre de pastilles : plus grands, chacun entouré, l'actif rempli */
+html[data-version="apres"] .filters { gap: 8px; border-bottom: 0; padding-block: 2px; margin-bottom: var(--space-3); }
+html[data-version="apres"] .filter {
+  flex: none; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--color-border, #d5d8de);
+  font-size: 15px; font-weight: 500; color: var(--color-text); background: transparent;
+}
+html[data-version="apres"] .filter::after,
+html[data-version="apres"] .filter::before { display: none; }
+html[data-version="apres"] .filter[aria-pressed="true"] { background: var(--color-up-bg); border-color: transparent; color: var(--color-primary); font-weight: 600; }
+html[data-version="apres"] .carrousel__piste { clip-path: inset(0 round 28px); }
+html[data-version="apres"] .carrousel__page .une { margin: 0; }
+/* Pastilles de filtre : défilent jusqu'au bord de l'écran (on voit qu'il y en a d'autres) */
+html[data-version="apres"] .filters { margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); scroll-snap-type: x proximity; }
+html[data-version="apres"] .filter { scroll-snap-align: start; }
