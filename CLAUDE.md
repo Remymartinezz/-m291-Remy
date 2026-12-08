@@ -6,8 +6,8 @@ Version finale = `Projet Finance/site-final/`. Les trois pistes de `Projet Finan
 ## 1. Technologies : « utilise X, PAS Y »
 - HTML5 sémantique, CSS3 et JavaScript natif, PAS de framework (React, Vue, Tailwind, Bootstrap…). Raison : exigence du module ICT 291.
 - Polices locales (dossier `fonts/`), PAS de Google Fonts ni de CDN. Raison : aucune dépendance externe.
-- Typographie signature : **Newsreader** pour les titres, chapeaux et éléments importants. **Montserrat** (Regular 400, Medium 500, Bold 700, usage sobre) pour les données et les boutons.
-- Un seul accent : `#023564` (12,4:1 avec du blanc). Le rouge est réservé aux baisses et alertes. PAS de vert ni d'orange (couleurs de la Piste B, écartées).
+- Typographie (version Après) : **police du système** seule (`system-ui`), PAS Newsreader ni Montserrat (paire jugée « IA » le 2026-12-01). Cinq tailles (13, 15, 17, 22, 28 px), deux graisses, casse de phrase, pas de capitales espacées ni d'italique. La version Avant garde Newsreader + Montserrat pour la comparaison.
+- Un seul accent : `#023564` (12,4:1 avec du blanc), réservé à ce qui se clique. La hausse s'affiche en noir (flèche + signe), seule la baisse est en rouge. Pas de cadres, filets ni pastilles à initiales : la hiérarchie vient de l'espace. PAS de vert ni d'orange (couleurs de la Piste B, écartées).
 
 ## 2. Variables CSS (noms imposés par la fiche e3-1)
 `--color-bg`, `--color-surface`, `--color-text`, `--color-text-muted`, `--color-primary`, `--color-primary-hover`, `--font-sans`, `--space-1` à `--space-4` (4 / 8 / 16 / 24 px), `--radius-card` (12 px).

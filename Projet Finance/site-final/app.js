@@ -35,7 +35,7 @@
       id: String(item.id), ticker: item.ticker, company: typo(item.societe), mono: item.initiales, cats: item.tags,
       title: typo(item.titre), lead: typo(item.chapeau), teaser: typo(item.resume),
       change: item.variation, trust: item.fiabilite, age: item.anciennete, urgent: item.urgent, unread: item.nonLue,
-      fait: typo(item.fait), impact: typo(item.impact), analysis: (item.analyse || []).map(typo), image: item.image, trend: item.tendance || [],
+      fait: typo(item.fait), impact: typo(item.impact), analysis: (item.analyse || []).map(typo), image: item.image, tendance: item.tendance || [],
       source: typo(item.source),
       date: isNaN(date) ? item.date : date.toLocaleDateString('fr-CH', { day: 'numeric', month: 'short', year: 'numeric' }),
       dateIso: item.date, ageMin: enMinutes(item.anciennete)
@@ -158,32 +158,9 @@
     return titre.length > TITRE_MAX ? titre.slice(0, TITRE_MAX - 1).trimEnd() + '…' : titre;
   }
 
-  // Fil « éditorial » (version Après) : à la une, mini-courbes, fil découpé dans le temps
+  // Fil de la version Après : une actualité à la une, puis le fil découpé dans le temps
   function editorial() {
     return document.documentElement.dataset.version !== 'avant';
-  }
-
-  // Mini-courbe des 5 derniers jours (la couleur suit le sens de la variation, comme la flèche)
-  function courbe(n, grande) {
-    const v = n.trend;
-    if (!v || v.length < 2) return '';
-    const w = grande ? 120 : 44, h = grande ? 36 : 16, marge = grande ? 3 : 2;
-    const min = Math.min.apply(null, v), ecart = (Math.max.apply(null, v) - min) || 1;
-    const pts = v.map((p, i) => [i * w / (v.length - 1), h - marge - (p - min) / ecart * (h - 2 * marge)]);
-    // Courbe lissée (Catmull-Rom → Bézier) : passe par chaque point, sans angles
-    const f = (x) => x.toFixed(1);
-    let d = 'M' + f(pts[0][0]) + ',' + f(pts[0][1]);
-    for (let i = 0; i < pts.length - 1; i++) {
-      const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
-      d += ' C' + f(p1[0] + (p2[0] - p0[0]) / 6) + ',' + f(p1[1] + (p2[1] - p0[1]) / 6) + ' ' +
-        f(p2[0] - (p3[0] - p1[0]) / 6) + ',' + f(p2[1] - (p3[1] - p1[1]) / 6) + ' ' + f(p2[0]) + ',' + f(p2[1]);
-    }
-    const fin = pts[pts.length - 1];
-    const sens = n.change > 0 ? 'up' : n.change < 0 ? 'down' : 'flat';
-    return '<svg class="courbe courbe--' + sens + (grande ? ' courbe--grande' : '') + '" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" aria-hidden="true">' +
-      (grande ? '<path class="courbe__aire" d="' + d + ' L' + w + ',' + h + ' L0,' + h + ' Z"/>' : '') +
-      '<path class="courbe__ligne" d="' + d + '"/>' +
-      (grande ? '<circle class="courbe__fin" cx="' + f(fin[0]) + '" cy="' + f(fin[1]) + '" r="2.5"/>' : '') + '</svg>';
   }
 
   // Jour de référence du fil : la date la plus récente des données
@@ -198,11 +175,36 @@
       d.toLocaleDateString('fr-CH', { day: 'numeric', month: 'long', year: 'numeric' });
   }
 
+  // Carte de la version Après : une seule colonne, alignée sur le titre de la page.
+  // Haut : catégorie et ancienneté · titre · résumé · bas : action, fiabilité, variation.
+  // Mini-courbe : les 25 points de « tendance », en trait fin
+  function courbe(n) {
+    const t = n.tendance; if (!t || t.length < 2) return '';
+    const min = Math.min(...t), max = Math.max(...t), e = (max - min) || 1;
+    const pts = t.map((v, i) => (i * 64 / (t.length - 1)).toFixed(1) + ',' + (22 - (v - min) / e * 20).toFixed(1)).join(' ');
+    const cls = n.change > 0 ? 'up' : n.change < 0 ? 'down' : 'flat';
+    return '<svg class="courbe courbe--' + cls + '" viewBox="0 0 64 24" aria-hidden="true"><polyline points="' + pts + '"/></svg>';
+  }
+
+  function carteFil(n, alerte) {
+    const marque = alerte ? (n.unread ? '<span class="notif__dot" aria-hidden="true"></span><span class="sr-only">Non lue · </span>' : '') : '';
+    const quoi = alerte && n.urgent ? 'Urgent' : n.cats[0];
+    return '<li' + (alerte && n.unread ? ' class="notif notif--unread"' : '') + '><button class="card carte-fil" data-action="open" data-id="' + n.id + '">' +
+      '<span class="carte-fil__tete">' + pastille(n) +
+        '<span class="carte-fil__qui"><b>' + n.ticker + '</b><span>' + n.cats[0] + ' · ' + n.age + '</span></span>' +
+        courbe(n) + '<span class="carte-fil__chiffre">' + delta(n.change) + '</span></span>' +
+      '<h3 class="card__title">' + marque + titreCourt(n.title) + '</h3>' +
+      '<span class="card__teaser">' + n.teaser + '</span>' +
+      '<span class="carte-fil__bas">' + n.trust + ' % fiabilité</span>' +
+    '</button></li>';
+  }
+
   function card(n, opts) {
+    if (editorial()) return carteFil(n);
     opts = opts || {};
     const meta = opts.meta || '<b>' + n.trust + ' %</b> fiabilité · ' + n.age;
     return '<li><button class="card" data-action="open" data-id="' + n.id + '">' +
-      '<span class="card__side">' + pastille(n) + '<span class="card__ticker">' + n.ticker + '</span>' + (editorial() ? courbe(n) : '') + '</span>' +
+      '<span class="card__side">' + pastille(n) + '<span class="card__ticker">' + n.ticker + '</span>' + '</span>' +
       '<span class="card__body"><span class="kicker">' + n.cats[0] + '</span><h3 class="card__title">' + titreCourt(n.title) + '</h3>' +
         '<span class="card__teaser">' + n.teaser + '</span><span class="card__meta">' + meta + '</span></span>' +
     '<span class="card__delta">' + delta(n.change) + '</span></button></li>';
@@ -241,21 +243,8 @@
       '<h2 class="une__titre">' + n.title + '</h2>' +
       '<span class="une__fait">' + n.fait + '</span>' +
       '<span class="une__chiffres"><span class="une__societe">' + pastille(n) + '<span><b>' + n.ticker + '</b>' + n.company + '</span></span>' +
-        '<span class="une__cours">' + courbe(n, true) + delta(n.change) + '</span></span>' +
+        '<span class="une__cours">' + courbe(n) + delta(n.change) + '</span></span>' +
     '</button>';
-  }
-
-  // Carrousel « À la une » : on fait défiler au doigt (aucun défilement automatique),
-  // la diapositive suivante dépasse un peu pour montrer qu'il y en a d'autres.
-  function carrouselUne(unes) {
-    if (!unes.length) return '';
-    if (unes.length === 1) return carteUne(unes[0]);
-    return '<section class="une-carrousel" aria-roledescription="carrousel" aria-label="À la une">' +
-      '<div class="une-piste">' + unes.map((n, i) =>
-        '<div class="une-diapo" role="group" aria-roledescription="diapositive" aria-label="' + (i + 1) + ' sur ' + unes.length + '">' + carteUne(n) + '</div>').join('') +
-      '</div><div class="une-points">' + unes.map((n, i) =>
-        '<button class="une-point" data-action="une-aller" data-index="' + i + '" aria-label="Afficher l’actualité ' + (i + 1) + ' sur ' + unes.length + '"' + (i === 0 ? ' aria-current="true"' : '') + '></button>').join('') +
-      '</div></section>';
   }
 
   // Brève : une ligne (ticker, titre, variation) pour les actualités plus anciennes
@@ -270,14 +259,14 @@
     const ref = new Date(jourDuFil());
     const ecartJours = (n) => Math.round((ref - new Date(n.dateIso)) / 86400000);
     const reste = list.slice();
-    // À la une : les 3 actualités les plus importantes pour l'utilisateur (ordre « pertinence puis date »)
-    const unes = state.filter === 'Pour vous' ? reste.splice(0, 3) : [];
+    // À la une : l'actualité la plus importante pour l'utilisateur (ordre « pertinence puis date »)
+    const une = state.filter === 'Pour vous' ? reste.shift() : null;
     const periodes = [
       { titre: 'Aujourd’hui', fiches: reste.filter((n) => ecartJours(n) === 0), rendu: (l) => '<ul class="feed">' + l.map((n) => card(n)).join('') + '</ul>' },
       { titre: 'Hier', fiches: reste.filter((n) => ecartJours(n) === 1), rendu: (l) => '<ul class="feed">' + l.map((n) => card(n)).join('') + '</ul>' },
       { titre: 'Cette semaine', fiches: reste.filter((n) => ecartJours(n) > 1), rendu: (l) => '<ul class="breves">' + l.map(breve).join('') + '</ul>' }
     ];
-    return carrouselUne(unes) + periodes.filter((p) => p.fiches.length).map((p) =>
+    return (une ? carteUne(une) : '') + periodes.filter((p) => p.fiches.length).map((p) =>
       '<section class="periode"><h2 class="periode__titre">' + p.titre + '<span>' + p.fiches.length + '</span></h2>' + p.rendu(p.fiches) + '</section>').join('');
   }
 
@@ -356,9 +345,9 @@
     return '<h1 class="section-title">Alertes</h1>' +
       '<div class="chips">' + chips + '<button class="link-btn" data-action="route" data-route="settings">Paramètres des alertes</button></div>' +
       (list.length
-        ? '<ul class="feed">' + list.map((n) =>
+        ? '<ul class="feed">' + list.map((n) => editorial() ? carteFil(n, true) :
             '<li class="notif ' + (n.unread ? 'notif--unread' : '') + '"><button class="card" data-action="open" data-id="' + n.id + '">' +
-            '<span class="card__side">' + pastille(n) + '<span class="card__ticker">' + n.ticker + '</span>' + (editorial() ? courbe(n) : '') + '</span>' +
+            '<span class="card__side">' + pastille(n) + '<span class="card__ticker">' + n.ticker + '</span>' + '</span>' +
             '<span class="card__body">' + (n.urgent ? '<span class="notif__flag">' + icon('alert') + 'Urgent</span>' : '<span class="kicker">' + n.cats[0] + '</span>') +
               '<h3 class="card__title">' + (n.unread ? '<span class="notif__dot" aria-hidden="true"></span><span class="sr-only">Non lue · </span>' : '') + titreCourt(n.title) + '</h3>' +
               '<span class="card__teaser">' + n.teaser + '</span><span class="card__meta">Source officielle · ' + n.age + '</span></span>' +
@@ -408,7 +397,7 @@
       '<div class="sheet-full__body">' +
         '<div class="detail__head"><div><span class="kicker">' + n.cats[0] + ' · ' + n.company + '</span>' +
           '<h2 class="detail__title">' + n.title + '</h2><p class="detail__stand">' + n.lead + '</p></div>' +
-          '<div class="detail__quote">' + (editorial() ? courbe(n, true) : '') + delta(n.change) + '<span class="detail__ticker">' + n.ticker + '</span></div></div>' +
+          '<div class="detail__quote">' + delta(n.change) + '<span class="detail__ticker">' + n.ticker + '</span></div></div>' +
         '<div class="brief"><div class="brief__row"><span class="kicker">Le fait</span><p>' + n.fait + '</p></div>' +
           '<div class="brief__row"><span class="kicker">L’impact</span><p>' + n.impact + '</p></div></div>' +
         '<div class="analysis"><h3>Analyse Sentia</h3>' + n.analysis.map((p) => '<p>' + p + '</p>').join('') + '</div>' +
@@ -737,13 +726,6 @@
       });
     },
     recharger() { charger(); },
-    // Point du carrousel : amène la diapositive choisie
-    'une-aller'(t) {
-      const carrousel = t.closest('.une-carrousel');
-      const diapo = carrousel.querySelectorAll('.une-diapo')[Number(t.dataset.index)];
-      const piste = carrousel.querySelector('.une-piste');
-      piste.scrollTo({ left: diapo.offsetLeft - piste.offsetLeft, behavior: reduceMotion ? 'auto' : 'smooth' });
-    },
     'clear-search'() { state.query = ''; const q = $('q'); if (q) q.value = ''; swapFeed(true); },
     'chips-clear'() { state.notifChips = []; render(); },
     'onb-next'() { state.onboarding += 1; render(); },
@@ -778,18 +760,6 @@
       swapFeed(false);                          // seule la liste change : le champ garde le focus
     }
   });
-  // Carrousel : le point actif suit la diapositive visible (« scroll » ne remonte pas : phase de capture)
-  document.addEventListener('scroll', (e) => {
-    const piste = e.target;
-    if (!piste.classList || !piste.classList.contains('une-piste')) return;
-    const diapos = piste.querySelectorAll('.une-diapo');
-    const pas = diapos.length > 1 ? diapos[1].offsetLeft - diapos[0].offsetLeft : 1;
-    const actif = Math.round(piste.scrollLeft / pas);
-    piste.parentElement.querySelectorAll('.une-point').forEach((p, i) => {
-      if (i === actif) p.setAttribute('aria-current', 'true'); else p.removeAttribute('aria-current');
-    });
-  }, true);
-
   // La version change (Avant / Après) : on redessine l'écran
   window.addEventListener('sentia:affichage', () => { if (!state.chargement) render(); });
 
