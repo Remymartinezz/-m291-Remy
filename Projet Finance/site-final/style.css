@@ -801,9 +801,9 @@ body.solo .comparateur { display: none; }
 @media (min-width: 481px) {
   body.solo .phone {
     width: 100%;
-    max-width: 420px;
-    height: min(calc(100dvh - 48px), 900px);
-    margin: 24px auto;
+    max-width: 375px;
+    height: min(calc(100dvh - 130px), 760px);
+    margin: 12px auto 24px;
     border-radius: 44px;
     overflow: hidden;
   }
@@ -1406,7 +1406,6 @@ html[data-version="apres"] .results { padding-bottom: 96px; }
 
 /* Logo Sentia en sombre : pas d'inversion à la main (la silhouette blanche perd ses détails).
    Il garde son dessin d'origine, posé sur une pastille claire. */
-html[data-version="apres"][data-theme="dark"] .brand__mark { color: #111; background: #f4f5f7; border-radius: 12px; padding: 6px; box-sizing: content-box; width: 36px; }
 
 /* ==========================================================================
    CARROUSEL À LA UNE + BARRE DU HAUT DISCRÈTE (version Après)
@@ -1433,7 +1432,6 @@ html[data-version="apres"] .masthead__row { min-height: 36px; }
 html[data-version="apres"] .brand__mark { width: 26px; opacity: .75; }
 html[data-version="apres"] .masthead .icon-btn { width: 36px; height: 36px; color: var(--color-text-muted); }
 html[data-version="apres"] .masthead .icon-btn svg { width: 18px; height: 18px; }
-html[data-version="apres"][data-theme="dark"] .brand__mark { width: 22px; padding: 4px; border-radius: 8px; opacity: .9; }
 @media (prefers-reduced-motion: reduce) { .carrousel__piste { scroll-behavior: auto; } .carrousel__points span { transition: none; } }
 
 /* ==========================================================================
@@ -1473,3 +1471,541 @@ html[data-version="apres"] .carrousel__page .une { margin: 0; }
 /* Pastilles de filtre : défilent jusqu'au bord de l'écran (on voit qu'il y en a d'autres) */
 html[data-version="apres"] .filters { margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); scroll-snap-type: x proximity; }
 html[data-version="apres"] .filter { scroll-snap-align: start; }
+
+/* ==========================================================================
+   MOINS DE BRUIT (version Après) : plus de petits titres ni de répétitions
+   - pas de rubriques en petit au-dessus des titres (catégorie, « Le fait », « Bienvenue »…)
+   - le chapeau n'est pas répété juste avant « Le fait »
+   - le ticker n'est pas redoublé à côté du nom de l'entreprise
+   ========================================================================== */
+html[data-version="apres"] .kicker,
+html[data-version="apres"] .group__label,
+html[data-version="apres"] .detail__ticker,
+html[data-version="apres"] .detail__stand,
+html[data-version="apres"] .onb__rule { display: none; }
+
+/* Paramètres : des lignes séparées par l'espace, sans rubrique ni gros trait noir */
+html[data-version="apres"] .group { margin-top: var(--space-3); }
+html[data-version="apres"] .group + .group { margin-top: var(--space-2); }
+
+/* Fiche : le fait et l'impact se lisent à la suite, sans colonne d'étiquettes */
+html[data-version="apres"] .brief__row { display: block; padding-block: var(--space-2); }
+html[data-version="apres"] .detail__head { align-items: flex-start; }
+html[data-version="apres"] .detail__quote { align-items: flex-start; }
+html[data-version="apres"] .une__societe span { color: rgba(255,255,255,.82); font-size: 14px; }
+
+/* ==========================================================================
+   SANS TRAITS (version Après) : c'est l'espacement qui sépare, pas les filets
+   - pastilles de filtre et filtres d'alerte : remplissage gris, plus de contour
+   - logos : pas de liseré
+   - fiche, paramètres : plus de lignes entre les blocs
+   ========================================================================== */
+html[data-version="apres"] .filter,
+html[data-version="apres"] .chip { border: 0; background: var(--bloc); }
+html[data-version="apres"] .filter[aria-pressed="true"] { background: var(--color-up-bg); }
+html[data-version="apres"] .monogram.has-logo,
+html[data-version="apres"] .carte-fil__tete .monogram.has-logo,
+html[data-version="apres"] .une__societe .monogram.has-logo { border: 0; }
+
+html[data-version="apres"] .sheet-full { border: 0; }
+html[data-version="apres"] .sheet-full__bar,
+html[data-version="apres"] .sheet-full__foot,
+html[data-version="apres"] .brief,
+html[data-version="apres"] .brief__row,
+html[data-version="apres"] .source { border: 0; }
+html[data-version="apres"] .brief { margin-top: var(--space-3); }
+html[data-version="apres"] .brief__row { padding-block: var(--space-1h, 6px); }
+html[data-version="apres"] .analysis { margin-top: var(--space-4); }
+html[data-version="apres"] .source { margin-top: var(--space-4); }
+
+html[data-version="apres"] .row { border: 0; padding-block: var(--space-2h, 14px); }
+html[data-version="apres"] .group { margin-top: var(--space-4); }
+html[data-version="apres"] .group + .group { margin-top: var(--space-1); }
+html[data-version="apres"] .splash__status p { text-transform: none; letter-spacing: 0; font-size: 14px; }
+
+/* Logo Sentia en sombre : un vrai négatif, pas une inversion.
+   Le blanc sur fond sombre paraît plus épais et bouche les détails ; on amincit le dessin
+   (trait de la couleur du fond, rogné à l'intérieur) pour retrouver le plumage et la clé. */
+
+/* Sans logo (Richemont, BNS) : pas de rond vide, le nom passe en tête de carte */
+html[data-version="apres"] .carte-fil__tete--sans { grid-template-columns: 1fr auto; }
+html[data-version="apres"] .carte-fil__tete .monogram:not(.has-logo) { display: none; }
+
+/* ==========================================================================
+   SOMBRE « TOUT BLEU » + LOGO CONTOURÉ + POINTS DU CARROUSEL DANS LA PILULE
+   ========================================================================== */
+/* Le fond est bleu nuit : les blocs aussi sont bleus (plus de gris par-dessus) */
+html[data-version="apres"][data-theme="dark"] {
+  --color-bg: #0b1628;
+  --color-surface: #11213a;
+  --bloc: #15284a;
+  --color-surface-alt: #15284a;
+  --color-hairline: #1f3556;
+}
+html[data-version="apres"][data-theme="dark"] .filter[aria-pressed="true"] { background: #2b4a7e; color: #e8f0fb; }
+html[data-version="apres"][data-theme="dark"] .tabbar { background: #15284a; }
+html[data-version="apres"][data-theme="dark"] .tab[aria-current="page"] { background: #2b4a7e; }
+html[data-version="apres"][data-theme="dark"] .tab { color: #8ea4c8; }
+html[data-version="apres"][data-theme="dark"] .tab[aria-current="page"] { color: #fff; }
+html[data-version="apres"][data-theme="dark"] .carte-fil:hover { filter: brightness(1.12); }
+html[data-version="apres"][data-theme="dark"] .une,
+html[data-version="apres"][data-theme="dark"] .une:hover {
+  background: linear-gradient(165deg, color-mix(in srgb, var(--marque, #1c2a40) 62%, #0b1628) 0%, #0b1628 80%);
+}
+
+/* Logo en sombre : le même dessin blanc, cerné d'un trait bleu à l'extérieur, et plus grand */
+html[data-theme="dark"] .brand__mark path { stroke: #2b4a7e; stroke-width: 10; stroke-linejoin: round; paint-order: stroke fill; }
+html[data-version="apres"] .brand__mark { width: 50px; opacity: 1; }
+html[data-version="apres"] .masthead__row { min-height: 52px; }
+
+/* Points du carrousel : dans la pilule, en bas, sur le fond coloré */
+.carrousel { position: relative; }
+html[data-version="apres"] .carrousel__points { position: absolute; left: 0; right: 0; bottom: 16px; margin: 0; pointer-events: none; }
+html[data-version="apres"] .carrousel__points span { background: rgba(255,255,255,.35); }
+html[data-version="apres"] .carrousel__points span.actif { background: #fff; }
+html[data-version="apres"] .une { padding-bottom: 52px; }
+html[data-version="apres"] .carrousel + .filters { margin-top: var(--space-3); }
+
+/* Cette semaine : un seul bloc gris, comme les cartes ; le titre, la variation, rien d'autre.
+   Le ticker est retiré (le titre nomme déjà l'entreprise). */
+html[data-version="apres"] .breves { background: var(--bloc); border-radius: 18px; padding: 6px 16px; }
+html[data-version="apres"] .breve { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; width: 100%; padding: 12px 0; text-align: left; }
+html[data-version="apres"] .breve__ticker { display: none; }
+html[data-version="apres"] .breve__titre { white-space: normal; overflow: visible; text-overflow: clip; font-size: 15px; line-height: 1.3; }
+html[data-version="apres"] .breve .delta { background: none; padding: 0; font-size: 15px; font-weight: 600; }
+html[data-version="apres"] .breve .delta--up { color: var(--color-text); }
+html[data-version="apres"] .breve:hover { background: none; }
+
+/* ==========================================================================
+   RÉFÉRENCE « PROFIL » : écran noir, grande carte gris clair en haut,
+   blocs gris foncé dessous, un seul bleu vif pour ce qui se clique.
+   Sans vert (règle du projet).
+   ========================================================================== */
+html[data-version="apres"][data-theme="dark"] {
+  --color-bg: #0a0a0b;
+  --color-surface: #141416;
+  --bloc: #1b1b1e;
+  --color-surface-alt: #1b1b1e;
+  --color-hairline: #26262a;
+  --color-primary: #6f86ff;
+  --color-text: #f4f4f5;
+  --color-text-muted: #a1a1aa;
+}
+html[data-version="apres"][data-theme="dark"] .filter[aria-pressed="true"] { background: #4257f0; color: #fff; }
+html[data-version="apres"][data-theme="dark"] .tabbar { background: #1b1b1e; }
+html[data-version="apres"][data-theme="dark"] .tab[aria-current="page"] { background: #2e2e33; color: #fff; }
+html[data-version="apres"][data-theme="dark"] .tab { color: #8b8b93; }
+html[data-version="apres"][data-theme="dark"] .tab__badge { background: #4257f0; color: #fff; }
+
+/* Carte du haut : gris clair, texte foncé, coins très ronds */
+html[data-version="apres"] .une,
+html[data-version="apres"] .une:hover,
+html[data-version="apres"][data-theme="dark"] .une,
+html[data-version="apres"][data-theme="dark"] .une:hover {
+  background: linear-gradient(180deg, #f6f6f7 0%, #dcdde0 100%);
+  color: #111114; border-radius: 32px;
+}
+html[data-version="apres"] .carrousel__piste { clip-path: inset(0 round 32px); border-radius: 32px; }
+html[data-version="apres"] .une__societe span,
+html[data-version="apres"] .une .card__meta { color: #54545c; }
+html[data-version="apres"] .une__titre { color: #111114; }
+html[data-version="apres"] .une__grand .delta,
+html[data-version="apres"] .une__grand .delta--up,
+html[data-version="apres"] .une__grand .delta--down { color: #111114; }
+html[data-version="apres"] .une > .courbe { opacity: 1; }
+html[data-version="apres"] .une .courbe--up,
+html[data-version="apres"] .une .courbe--down,
+html[data-version="apres"] .une .courbe--flat { stroke: color-mix(in srgb, var(--marque, #111) 85%, #000); }
+html[data-version="apres"] .carrousel__points span { background: rgba(17,17,20,.25); }
+html[data-version="apres"] .carrousel__points span.actif { background: #111114; }
+
+/* Logos libérés : plus de pastille ni de cadre, posés directement sur le bloc.
+   En sombre, un liseré blanc fin les détache du fond (comme pour le logo Sentia). */
+html[data-version="apres"] .monogram.has-logo,
+html[data-version="apres"] .carte-fil__tete .monogram.has-logo,
+html[data-version="apres"] .une__societe .monogram.has-logo { background: none; border: 0; border-radius: 0; overflow: visible; }
+html[data-version="apres"] .carte-fil__tete { grid-template-columns: 48px 1fr auto; }
+html[data-version="apres"] .carte-fil__tete .monogram.has-logo { width: 48px; height: 40px; }
+html[data-version="apres"] .carte-fil__tete .monogram__logo { inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: left center; }
+html[data-version="apres"] .une__societe .monogram.has-logo { width: 56px; height: 34px; }
+html[data-version="apres"] .une__societe .monogram__logo { inset: 0; width: 100%; height: 100%; object-fit: contain; }
+html[data-version="apres"][data-theme="dark"] .carte-fil .monogram__logo {
+  filter: drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff);
+}
+
+/* Défilement : le haut disparaît, favoris et recherche rejoignent la barre du bas */
+html[data-version="apres"] .tab--extra { display: none; }
+html.is-scrolled[data-version="apres"] .tab--extra { display: grid; animation: entree-tab 220ms ease both; }
+html.is-scrolled[data-version="apres"] .masthead { max-height: 0; padding-block: 0; opacity: 0; pointer-events: none; }
+html[data-version="apres"] .masthead { max-height: 80px; overflow: hidden; transition: max-height 260ms ease, padding 260ms ease, opacity 200ms ease; }
+@keyframes entree-tab { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  html[data-version="apres"] .masthead { transition: none; }
+  html.is-scrolled[data-version="apres"] .tab--extra { animation: none; }
+}
+
+html[data-version="apres"] .carte-fil__tete.carte-fil__tete--sans { grid-template-columns: 1fr auto; }
+
+/* ==========================================================================
+   ARRIVÉE COLLÉE EN HAUT (réf. profil) : la carte part du bord de l'écran,
+   logo et icônes sont posés sur la carte ; l'en-tête se révèle au défilement.
+   Marge carte / bord : 4 px, pas plus.
+   ========================================================================== */
+html[data-version="apres"] .tab--extra { display: none !important; }
+
+html[data-version="apres"][data-route="home"] .masthead {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 12;
+  max-height: none; overflow: visible; background: transparent; padding: 14px 22px 0; border: 0; box-shadow: none;
+  transition: background 220ms ease, padding 220ms ease;
+}
+html[data-version="apres"][data-route="home"] .masthead__row { min-height: 40px; }
+html[data-version="apres"][data-route="home"] .view { padding-top: 0; }
+/* sur la carte claire : logo et icônes foncés, sans contour */
+html[data-version="apres"][data-route="home"]:not(.is-scrolled) .brand__mark { color: #111114; }
+html[data-version="apres"][data-route="home"]:not(.is-scrolled) .brand__mark path { stroke: none; }
+html[data-version="apres"][data-route="home"]:not(.is-scrolled) .masthead .icon-btn { color: #111114; }
+/* au défilement : l'en-tête se révèle, plein, au-dessus du fil */
+html.is-scrolled[data-version="apres"][data-route="home"] .masthead {
+  max-height: none; opacity: 1; pointer-events: auto; background: var(--color-bg); padding: 10px 22px 6px;
+}
+
+/* La carte : 4 px du bord, collée en haut, dégradé plus marqué */
+html[data-version="apres"] .carrousel { margin-inline: calc(4px - var(--gutter)); margin-top: 0; }
+html[data-version="apres"][data-route="home"] .carrousel { margin-top: 4px; }
+html[data-version="apres"] .carrousel__piste { border-radius: 38px; clip-path: inset(0 round 38px); }
+html[data-version="apres"] .une,
+html[data-version="apres"] .une:hover,
+html[data-version="apres"][data-theme="dark"] .une,
+html[data-version="apres"][data-theme="dark"] .une:hover {
+  border-radius: 38px;
+  background: linear-gradient(180deg, #ffffff 0%, color-mix(in srgb, var(--marque, #888) 22%, #c9ccd2) 100%);
+  padding-top: 64px;
+}
+
+/* iPhone visible sur ordinateur : cadre noir, île dynamique */
+@media (min-width: 481px) {
+  body.solo .phone {
+    margin: 30px auto 36px; max-width: 375px; overflow: hidden; position: relative;
+    box-shadow: 0 0 0 11px #0c0c0e, 0 0 0 13px #3a3a40, 0 30px 80px rgba(0,0,0,.55);
+  }
+  body.solo .phone::before {
+    content: ""; position: absolute; top: 11px; left: 50%; transform: translateX(-50%);
+    width: 112px; height: 32px; border-radius: 20px; background: #000; z-index: 40; pointer-events: none;
+  }
+}
+
+/* ==========================================================================
+   NAVIGATION EN BAS : noire, petite au départ, elle grandit au défilement.
+   Flou progressif depuis le bas ; l'onglet actif s'illumine (plus de fond gris).
+   ========================================================================== */
+html[data-version="apres"] .tabbar,
+html[data-version="apres"][data-theme="dark"] .tabbar {
+  background: #000; border: 1px solid rgba(255,255,255,.16); padding: 5px;
+  box-shadow: 0 10px 28px rgba(0,0,0,.45);
+  transform: translateX(-50%) scale(.68); transform-origin: 50% 100%;
+  transition: transform 340ms cubic-bezier(.2,.8,.2,1);
+}
+html.is-scrolled[data-version="apres"] .tabbar { transform: translateX(-50%) scale(1); }
+
+html[data-version="apres"] .tab,
+html[data-version="apres"][data-theme="dark"] .tab { color: #6f6f78; background: transparent; }
+html[data-version="apres"] .tab[aria-current="page"],
+html[data-version="apres"][data-theme="dark"] .tab[aria-current="page"] { background: transparent; color: #fff; }
+html[data-version="apres"] .tab[aria-current="page"] svg { filter: drop-shadow(0 0 5px rgba(255,255,255,.85)) drop-shadow(0 0 12px rgba(255,255,255,.35)); }
+html[data-version="apres"] .tab__badge,
+html[data-version="apres"][data-theme="dark"] .tab__badge { background: #fff; color: #000; }
+
+/* Flou progressif : il part du bas de l'écran et s'estompe vers le haut */
+html[data-version="apres"] .app::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 150px; z-index: 20; pointer-events: none;
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  -webkit-mask-image: linear-gradient(to top, #000 15%, transparent 100%); mask-image: linear-gradient(to top, #000 15%, transparent 100%);
+  background: linear-gradient(to top, color-mix(in srgb, var(--color-bg) 55%, transparent), transparent);
+}
+@media (prefers-reduced-motion: reduce) { html[data-version="apres"] .tabbar { transition: none; } }
+
+/* Barre du bas : au départ transparente et petite, ensuite noire à sa taille normale */
+html[data-version="apres"]:not(.is-scrolled) .tabbar,
+html[data-version="apres"][data-theme="dark"]:not(.is-scrolled) .tabbar {
+  background: transparent; border-color: transparent; box-shadow: none;
+}
+html[data-version="apres"] .tabbar { transition: transform 340ms cubic-bezier(.2,.8,.2,1), background 300ms ease, border-color 300ms ease, box-shadow 300ms ease; }
+html[data-version="apres"]:not(.is-scrolled) .tab { color: rgba(128,128,136,.9); }
+
+/* Première carte : collée tout en haut, plus haute et plus grande */
+html[data-version="apres"][data-route="home"] .carrousel { margin-top: 0; }
+html[data-version="apres"] .une { min-height: 500px; padding-top: 84px; }
+html[data-version="apres"] .une__grand { font-size: 1.15em; }
+
+/* En-tête : toujours transparent, même au défilement. Un flou discret depuis le haut aide la lecture. */
+html.is-scrolled[data-version="apres"][data-route="home"] .masthead,
+html[data-version="apres"][data-route="home"] .masthead { background: transparent !important; }
+html[data-version="apres"][data-route="home"] .masthead::before {
+  content: ""; position: absolute; inset: 0 0 -26px 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 300ms ease;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent 100%); mask-image: linear-gradient(to bottom, #000 40%, transparent 100%);
+}
+html.is-scrolled[data-version="apres"][data-route="home"] .masthead::before { opacity: 1; }
+html.is-scrolled[data-version="apres"][data-route="home"] .brand__mark { color: var(--color-text); }
+html.is-scrolled[data-version="apres"][data-route="home"] .masthead .icon-btn { color: var(--color-text); }
+
+/* Plus de flou en haut (il faisait surgir du noir) */
+html[data-version="apres"][data-route="home"] .masthead::before { display: none; }
+
+/* Clair : la lumière vient du haut, donc le fond est gris et les blocs, devant, sont blancs */
+html[data-version="apres"]:not([data-theme="dark"]) {
+  --color-bg: #e8eaee;
+  --color-surface: #e8eaee;
+  --bloc: #ffffff;
+  --color-surface-alt: #ffffff;
+  --color-hairline: #dcdfe5;
+}
+html[data-version="apres"]:not([data-theme="dark"]) .filter { background: #fff; }
+html[data-version="apres"]:not([data-theme="dark"]) .filter[aria-pressed="true"] { background: #14213d; color: #fff; }
+
+/* Barre du bas moins haute */
+html[data-version="apres"] .tab { min-height: 44px; }
+html[data-version="apres"] .tabbar { padding: 3px; }
+
+/* Barre du bas : toujours la même (taille pleine, noire), plus d'animation */
+html[data-version="apres"] .tabbar,
+html[data-version="apres"][data-theme="dark"] .tabbar,
+html[data-version="apres"]:not(.is-scrolled) .tabbar,
+html[data-version="apres"][data-theme="dark"]:not(.is-scrolled) .tabbar,
+html.is-scrolled[data-version="apres"] .tabbar {
+  transform: translateX(-50%) scale(1); transition: none;
+  background: #000; border: 1px solid rgba(255,255,255,.16); box-shadow: 0 10px 28px rgba(0,0,0,.45);
+}
+html[data-version="apres"]:not(.is-scrolled) .tab { color: #6f6f78; }
+html[data-version="apres"] .tab[aria-current="page"] { color: #fff; }
+
+/* Haut : verre liquide derrière le logo et derrière les icônes */
+html[data-version="apres"][data-route="home"] .brand,
+html[data-version="apres"][data-route="home"] .masthead__actions {
+  background: rgba(255,255,255,.34);
+  -webkit-backdrop-filter: blur(18px) saturate(1.7); backdrop-filter: blur(18px) saturate(1.7);
+  border: 1px solid rgba(255,255,255,.55);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 -1px 0 rgba(255,255,255,.12), 0 6px 18px rgba(0,0,0,.18);
+  border-radius: 999px;
+}
+html[data-version="apres"][data-route="home"] .brand { padding: 4px 12px; display: grid; place-items: center; }
+html[data-version="apres"][data-route="home"] .masthead__actions { padding: 2px 6px; gap: 2px; }
+html.is-scrolled[data-version="apres"][data-route="home"] .brand,
+html.is-scrolled[data-version="apres"][data-route="home"] .masthead__actions { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.28); }
+
+/* Verre lisible quoi qu'il y ait dessous : fond teinté, flou fort, icônes à contraste fixe */
+html[data-version="apres"][data-route="home"] .brand,
+html[data-version="apres"][data-route="home"] .masthead__actions,
+html.is-scrolled[data-version="apres"][data-route="home"] .brand,
+html.is-scrolled[data-version="apres"][data-route="home"] .masthead__actions {
+  background: rgba(255,255,255,.72); border: 1px solid rgba(255,255,255,.9);
+  -webkit-backdrop-filter: blur(28px) saturate(1.4); backdrop-filter: blur(28px) saturate(1.4);
+  box-shadow: 0 6px 20px rgba(0,0,0,.16);
+}
+html[data-version="apres"][data-theme="dark"][data-route="home"] .brand,
+html[data-version="apres"][data-theme="dark"][data-route="home"] .masthead__actions,
+html.is-scrolled[data-version="apres"][data-theme="dark"][data-route="home"] .brand,
+html.is-scrolled[data-version="apres"][data-theme="dark"][data-route="home"] .masthead__actions {
+  background: rgba(14,14,18,.66); border: 1px solid rgba(255,255,255,.2);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 6px 20px rgba(0,0,0,.35);
+}
+/* logo plus petit, dans une capsule à sa taille */
+html[data-version="apres"][data-route="home"] .brand { padding: 5px 14px; }
+html[data-version="apres"][data-route="home"] .brand__mark { width: 38px; }
+/* contraste fixe : sombre sur verre clair, clair sur verre sombre, sans contour bleu */
+html[data-version="apres"][data-route="home"] .brand__mark,
+html[data-version="apres"][data-route="home"] .masthead .icon-btn,
+html.is-scrolled[data-version="apres"][data-route="home"] .brand__mark,
+html.is-scrolled[data-version="apres"][data-route="home"] .masthead .icon-btn { color: #111114; }
+html[data-version="apres"][data-route="home"] .brand__mark path { stroke: none !important; }
+html[data-version="apres"][data-theme="dark"][data-route="home"] .brand__mark,
+html[data-version="apres"][data-theme="dark"][data-route="home"] .masthead .icon-btn,
+html.is-scrolled[data-version="apres"][data-theme="dark"][data-route="home"] .brand__mark,
+html.is-scrolled[data-version="apres"][data-theme="dark"][data-route="home"] .masthead .icon-btn { color: #f4f4f5; }
+
+/* Au défilement : le texte s'efface doucement sous l'en-tête, à la couleur du fond (rien de noir qui surgit) */
+html[data-version="apres"][data-route="home"] .masthead::before {
+  display: block; inset: 0 0 -18px 0; -webkit-backdrop-filter: none; backdrop-filter: none; -webkit-mask-image: none; mask-image: none;
+  background: linear-gradient(to bottom, var(--color-bg) 62%, transparent 100%);
+}
+
+/* Les cartes à l'écart du centre sont un peu plus petites et discrètes ; elles grandissent en entrant dans le champ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-version="apres"] .carte-fil {
+      animation: carte-focus linear both;
+      animation-timeline: view(block);
+      animation-range: entry 0% exit 100%;
+      transform-origin: 50% 50%;
+    }
+    @keyframes carte-focus {
+      0%   { transform: scale(.9);  opacity: .55; }
+      30%  { transform: scale(1);   opacity: 1; }
+      70%  { transform: scale(1);   opacity: 1; }
+      100% { transform: scale(.9);  opacity: .55; }
+    }
+  }
+}
+
+/* Plus de dégradé ni de flou sombre au bas de l'écran : inutile */
+html[data-version="apres"] .app::after { display: none; }
+
+/* Bas : le flou revient. Haut : plus aucun dégradé, ni flou, sous l'en-tête. */
+html[data-version="apres"] .app::after { display: block; }
+html[data-version="apres"][data-route="home"] .masthead::before { display: none !important; }
+
+/* ==========================================================================
+   LECTURE D'UNE ACTUALITÉ (réf. entretien) : panneau sombre aux coins ronds,
+   grand titre blanc, puis des lignes « libellé | texte ». Le fait en gras.
+   ========================================================================== */
+html[data-version="apres"] .sheet-full {
+  background: #0a0a0b; color: #f4f4f5; border-radius: 36px; margin: 6px; height: calc(100% - 12px); overflow: hidden;
+}
+html[data-version="apres"] .sheet-full__bar { border: 0; background: transparent; padding: 14px 18px 4px; }
+html[data-version="apres"] .sheet-full .icon-btn,
+html[data-version="apres"] .sheet-full .trust { color: #f4f4f5; }
+html[data-version="apres"] .sheet-full__body { padding: 8px 24px 32px; }
+html[data-version="apres"] .sheet-full__foot { border: 0; background: transparent; padding: 8px 24px 22px; }
+html[data-version="apres"] .sheet-full__foot .btn { background: #f4f4f5; color: #0a0a0b; }
+
+html[data-version="apres"] .lecture__titre {
+  font-size: 30px; line-height: 1.12; font-weight: 500; letter-spacing: -.01em; color: #fff;
+  text-indent: 1.6em; margin: 14px 0 12px; text-wrap: balance;
+}
+html[data-version="apres"] .lecture__chiffre { margin: 0 0 28px 0; font-size: 16px; }
+html[data-version="apres"] .lecture__chiffre .delta { background: none; padding: 0; color: #f4f4f5; font-weight: 600; }
+html[data-version="apres"] .lecture__chiffre .delta--down { color: #f19a9a; }
+html[data-version="apres"] .lecture__ligne { display: grid; grid-template-columns: 76px 1fr; gap: 14px; margin-bottom: 26px; font-size: 15px; line-height: 1.4; }
+html[data-version="apres"] .lecture__ligne > span { font-weight: 700; color: #fff; }
+html[data-version="apres"] .lecture__ligne p { margin: 0 0 14px; color: #d6d6da; }
+html[data-version="apres"] .lecture__ligne p:last-child { margin-bottom: 0; }
+html[data-version="apres"] .lecture__ligne--gras p { font-weight: 700; color: #fff; }
+html[data-version="apres"] .lecture__source { margin: 6px 0 0; font-size: 13px; color: #8b8b93; }
+
+/* Lecture : plein écran, une barre en haut pour fermer, typographie de la référence */
+html:has(.sheet-full) .tabbar { display: none !important; }
+html[data-version="apres"]:has(.sheet-full) .app::after { display: none; }
+html[data-version="apres"] .sheet-full { margin: 0; height: 100%; border-radius: 0; background: #0a0a0b; }
+html[data-version="apres"] .lecture__grip { display: block; width: 100%; padding: 10px 0 2px; background: none; border: 0; cursor: pointer; flex: none; }
+html[data-version="apres"] .lecture__grip span { display: block; width: 44px; height: 5px; margin: 0 auto; border-radius: 3px; background: #4a4a52; }
+html[data-version="apres"] .sheet-full__bar { padding: 4px 18px 0; }
+html[data-version="apres"] .sheet-full__bar .trust { font-size: 13px; color: #8b8b93; }
+html[data-version="apres"] .sheet-full__body { padding: 18px 22px 40px; }
+html[data-version="apres"] .lecture__titre { font-size: 33px; line-height: 1.08; font-weight: 500; letter-spacing: -.015em; text-indent: 2.3em; margin: 0 0 30px; text-wrap: pretty; }
+html[data-version="apres"] .lecture__ligne { grid-template-columns: 62px 1fr; gap: 10px; margin-bottom: 22px; font-size: 14.5px; line-height: 1.32; }
+html[data-version="apres"] .lecture__ligne p { margin: 0 0 15px; }
+html[data-version="apres"] .lecture__source { font-size: 12.5px; margin-top: 8px; padding-left: 72px; }
+html[data-version="apres"] .sheet-full { inset: 0; height: auto; width: auto; }
+html[data-version="apres"] .sheet-full__bar .trust { color: #a1a1aa; }
+html[data-version="apres"] .sheet-full__bar .trust b { color: #f4f4f5; }
+html[data-version="apres"] .layer:has(.sheet-full) { background: #0a0a0b; }
+html[data-version="apres"] .lecture__grip { padding-top: calc(50px + env(safe-area-inset-top, 0px)); }
+
+/* Lecture : vraiment plein écran, tout aligné à gauche, couleurs selon le thème */
+html[data-version="apres"] .layer:has(.sheet-full) { position: absolute; inset: 0; }
+html[data-version="apres"] .sheet-full {
+  position: absolute !important; inset: 0 !important; width: auto !important; height: auto !important;
+  margin: 0 !important; border-radius: 0 !important; border: 0 !important;
+  background: var(--color-bg); color: var(--color-text);
+}
+html[data-version="apres"] .layer:has(.sheet-full) { background: var(--color-bg); }
+html[data-version="apres"] .sheet-full .icon-btn,
+html[data-version="apres"] .sheet-full .trust b,
+html[data-version="apres"] .lecture__titre,
+html[data-version="apres"] .lecture__ligne > span,
+html[data-version="apres"] .lecture__ligne--gras p { color: var(--color-text); }
+html[data-version="apres"] .lecture__ligne p { color: var(--color-text); opacity: .82; }
+html[data-version="apres"] .lecture__ligne--gras p { opacity: 1; }
+html[data-version="apres"] .sheet-full__bar .trust,
+html[data-version="apres"] .lecture__source { color: var(--color-text-muted); }
+html[data-version="apres"] .lecture__grip span { background: var(--color-hairline); }
+html[data-version="apres"] .sheet-full__foot .btn { background: var(--color-text); color: var(--color-bg); }
+
+html[data-version="apres"] .lecture__titre { font-size: 28px; line-height: 1.12; text-indent: 0; margin: 0 0 26px; }
+html[data-version="apres"] .lecture__ligne { display: block; margin-bottom: 24px; font-size: 14px; line-height: 1.45; }
+html[data-version="apres"] .lecture__ligne > span { display: block; margin-bottom: 6px; font-size: 14px; }
+html[data-version="apres"] .lecture__ligne p { margin: 0 0 14px; }
+html[data-version="apres"] .lecture__source { padding-left: 0; }
+
+/* Lecture : deux colonnes (libellé | texte), seulement la barre, le favori et le bouton */
+html[data-version="apres"] .sheet-full .trust,
+html[data-version="apres"] .sheet-full .icon-btn[data-action="close"] { display: none; }
+html[data-version="apres"] .sheet-full__bar { justify-content: flex-end; }
+html[data-version="apres"] .lecture__ligne { display: grid; grid-template-columns: 82px 1fr; gap: 10px; margin-bottom: 22px; }
+html[data-version="apres"] .lecture__ligne > span { display: block; margin: 0; }
+html[data-version="apres"] .lecture__source { padding-left: 92px; }
+/* le contenu occupe toute la page ; le bouton flotte, plus haut */
+html[data-version="apres"] .sheet-full__body { padding-bottom: 130px; }
+html[data-version="apres"] .sheet-full__foot { position: absolute; left: 0; right: 0; bottom: 36px; background: transparent; padding: 0 22px; }
+
+/* Lecture : plus de barre grise ; la croix est là, avec le favori ; le contenu monte */
+html[data-version="apres"] .lecture__grip { display: none; }
+html[data-version="apres"] .sheet-full .icon-btn[data-action="close"] { display: inline-flex; }
+html[data-version="apres"] .sheet-full__bar { padding: 52px 18px 0; }
+html[data-version="apres"] .sheet-full__body { padding-top: 6px; }
+html[data-version="apres"] .sheet-full__bar { padding: calc(14px + env(safe-area-inset-top, 0px)) 18px 0; }
+html[data-version="apres"] .sheet-full__body { padding-top: 0; margin-top: -4px; }
+html[data-version="apres"] .lecture__titre { margin-top: 18px; }
+html[data-version="apres"] .lecture__ligne--source p { margin: 0 0 4px; font-size: 14px; }
+html[data-version="apres"] .lecture__ligne--source a { color: var(--color-primary); text-decoration: underline; text-underline-offset: 3px; opacity: 1; }
+html[data-version="apres"] .lecture__ligne--source a { color: inherit; text-decoration: underline; text-underline-offset: 3px; font-weight: 400; transition: font-weight 120ms; }
+html[data-version="apres"] .lecture__ligne--source a:hover { font-weight: 600; }
+
+/* Lecture : typographie plus posée : un seul poids pour le gras, du texte plus grand et plus aéré */
+html[data-version="apres"] .sheet-full__body { padding-inline: 24px; }
+html[data-version="apres"] .lecture__titre { font-size: 30px; line-height: 1.1; font-weight: 500; letter-spacing: -.02em; margin: 20px 0 38px; }
+html[data-version="apres"] .lecture__ligne { grid-template-columns: 76px 1fr; gap: 12px; margin-bottom: 34px; font-size: 15px; line-height: 1.5; }
+html[data-version="apres"] .lecture__ligne > span { font-weight: 600; font-size: 15px; }
+html[data-version="apres"] .lecture__ligne p { margin: 0 0 18px; font-weight: 400; opacity: .78; }
+html[data-version="apres"] .lecture__ligne--gras p { font-weight: 600; opacity: 1; }
+html[data-version="apres"] .lecture__ligne--source p { font-size: 15px; margin: 0 0 6px; }
+html[data-version="apres"] .lecture__ligne--source a { opacity: 1; }
+
+/* Lecture : plus petit (c'était trop grand) et flou doux au bas de l'écran */
+html[data-version="apres"] .lecture__titre { font-size: 25px; line-height: 1.12; margin: 14px 0 28px; }
+html[data-version="apres"] .lecture__ligne { grid-template-columns: 64px 1fr; gap: 10px; margin-bottom: 26px; font-size: 13px; line-height: 1.5; }
+html[data-version="apres"] .lecture__ligne > span { font-size: 13px; }
+html[data-version="apres"] .lecture__ligne p { margin: 0 0 13px; }
+html[data-version="apres"] .lecture__ligne--source p { font-size: 13px; margin: 0 0 4px; }
+html[data-version="apres"] .sheet-full__foot::before {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -36px; height: 150px; z-index: -1; pointer-events: none;
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  -webkit-mask-image: linear-gradient(to top, #000 25%, transparent 100%); mask-image: linear-gradient(to top, #000 25%, transparent 100%);
+}
+html[data-version="apres"] .sheet-full__foot { isolation: isolate; }
+html[data-version="apres"] .sheet-full__foot .btn,
+html[data-version="apres"] .sheet-full__foot .btn:focus,
+html[data-version="apres"] .sheet-full__foot .btn:hover { border: 0; box-shadow: none; outline: 0; }
+html[data-version="apres"] .sheet-full__foot .btn:focus-visible { outline: 2px solid var(--color-text); outline-offset: 3px; }
+html[data-version="apres"] .sheet-full__foot .btn { padding-top: 10px; padding-bottom: 18px; line-height: 1.2; }
+
+/* ==========================================================================
+   MÊME EN-TÊTE SUR TOUTES LES PAGES : verre derrière le logo et les icônes,
+   mêmes tailles, mêmes marges. Seul l'accueil le superpose à la carte.
+   ========================================================================== */
+html[data-version="apres"] .masthead,
+html.is-scrolled[data-version="apres"] .masthead { max-height: none; opacity: 1; pointer-events: auto; background: transparent !important; border: 0; box-shadow: none; padding: 14px 22px 0; overflow: visible; }
+html[data-version="apres"] .masthead::before { display: none !important; }
+html[data-version="apres"] .masthead__row { min-height: 40px; }
+
+html[data-version="apres"] .masthead .brand,
+html[data-version="apres"] .masthead .masthead__actions {
+  background: rgba(255,255,255,.72); border: 1px solid rgba(255,255,255,.9); border-radius: 999px;
+  -webkit-backdrop-filter: blur(28px) saturate(1.4); backdrop-filter: blur(28px) saturate(1.4);
+  box-shadow: 0 6px 20px rgba(0,0,0,.16);
+}
+html[data-version="apres"][data-theme="dark"] .masthead .brand,
+html[data-version="apres"][data-theme="dark"] .masthead .masthead__actions {
+  background: rgba(14,14,18,.66); border: 1px solid rgba(255,255,255,.2);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 6px 20px rgba(0,0,0,.35);
+}
+html[data-version="apres"] .masthead .brand { padding: 5px 14px; display: grid; place-items: center; }
+html[data-version="apres"] .masthead .masthead__actions { padding: 2px 6px; gap: 2px; }
+html[data-version="apres"] .masthead .brand__mark { width: 38px; color: #111114; }
+html[data-version="apres"] .masthead .brand__mark path { stroke: none !important; }
+html[data-version="apres"] .masthead .icon-btn { color: #111114; }
+html[data-version="apres"][data-theme="dark"] .masthead .brand__mark,
+html[data-version="apres"][data-theme="dark"] .masthead .icon-btn { color: #f4f4f5; }
+/* hors accueil, l'en-tête reste dans le flux */
+html[data-version="apres"]:not([data-route="home"]) .masthead { position: relative; }
+html[data-version="apres"] .sheet-full__foot .btn { padding-top: 13px; padding-bottom: 15px; }

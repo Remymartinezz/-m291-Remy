@@ -285,26 +285,24 @@
 
   function petit(n, sombre) {
     var couleur = sombre ? '#9cc2f0' : '#1f3d66';
-    return '<div class="ligne">' + logo(n) + '<span class="meta">' + (n.tags ? n.tags[0] : '') + '</span></div>' +
+    return logo(n) +
       '<div><div class="chiffre" style="font-size:' + (sombre ? '30' : '26') + 'px;font-weight:600">' + fleche(n.variation) + fmt(n.variation).replace(/^[+−]/, function (s) { return s; }) + '</div>' +
       courbe(n.tendance, couleur) + '</div>' +
-      '<div class="ligne"><span class="ticker">' + n.ticker + '</span><span class="meta">' + n.anciennete + '</span></div>';
+      '<span class="meta">' + n.societe + ' · ' + n.anciennete + '</span>';
   }
 
   function moyen(liste) {
     var lignes = liste.map(function (n) {
       return '<div class="ligne"><div style="display:flex;align-items:center;gap:8px">' + logo(n) +
-        '<div><span class="ticker">' + n.ticker + '</span> <span class="soci">' + n.societe + '</span></div></div>' +
+        '<span class="ticker">' + n.societe + '</span></div>' +
         '<span class="pastille ' + classe(n.variation) + '">' + fleche(n.variation) + fmt(n.variation) + '</span></div>';
     }).join('');
-    return '<div class="ligne"><span class="meta" style="font-size:12px;color:var(--texte-doux)">Sentia · SMI</span><span class="meta">Mis à jour il y a 18 min</span></div>' +
-      '<div style="display:grid;gap:10px">' + lignes + '</div>';
+    return '<div style="display:grid;gap:10px">' + lignes + '</div>';
   }
 
   function grand(n) {
-    return '<div class="ligne"><span class="meta">À la une · ' + n.tags[0] + '</span><span class="meta">' + n.anciennete + '</span></div>' +
-      '<div><div class="ligne" style="justify-content:flex-start;margin-bottom:10px">' + logo(n) +
-        '<span style="font-size:13px"><b style="font-weight:600">' + n.ticker + '</b> ' + n.societe + '</span></div>' +
+    return '<div><div class="ligne" style="justify-content:flex-start;margin-bottom:10px">' + logo(n) +
+        '<span style="font-size:13px">' + n.societe + ' · ' + n.anciennete + '</span></div>' +
         '<div class="chiffre">' + fleche(n.variation) + fmt(n.variation) + '</div>' +
         courbe(n.tendance, '#9cc2f0') + '</div>' +
       '<div class="titre">' + n.titre + '</div>';

@@ -190,8 +190,8 @@
     const marque = alerte ? (n.unread ? '<span class="notif__dot" aria-hidden="true"></span><span class="sr-only">Non lue · </span>' : '') : '';
     const quoi = alerte && n.urgent ? 'Urgent' : n.cats[0];
     return '<li' + (alerte && n.unread ? ' class="notif notif--unread"' : '') + '><button class="card carte-fil" data-action="open" data-id="' + n.id + '">' +
-      '<span class="carte-fil__tete">' + pastille(n) +
-        '<span class="carte-fil__qui"><b>' + n.company + '</b><span>' + (quoi === n.ticker ? n.ticker : n.ticker + ' · ' + quoi) + ' · ' + n.age + '</span></span>' +
+      '<span class="carte-fil__tete' + (n.image ? '' : ' carte-fil__tete--sans') + '">' + (n.image ? pastille(n) : '') +
+        '<span class="carte-fil__qui"><b>' + n.company + '</b><span>' + (alerte && n.urgent ? 'Urgent · ' : '') + n.age + '</span></span>' +
         '<span class="carte-fil__chiffre">' + delta(n.change) + '</span></span>' +
       '<h3 class="card__title">' + marque + titreCourt(n.title) + '</h3>' +
     '</button></li>';
@@ -249,8 +249,7 @@
 
   function carteUne(n) {
     return '<button class="une" style="--marque:' + (MARQUES[n.ticker] || '#1c2a40') + '" data-action="open" data-id="' + n.id + '">' +
-      '<span class="une__haut"><span class="kicker">' + n.cats[0] + '</span><span class="card__meta">' + n.age + '</span></span>' +
-      '<span class="une__societe">' + pastille(n) + '<span><b>' + n.ticker + '</b> ' + n.company + '</span></span>' +
+      '<span class="une__societe">' + pastille(n) + '<span>' + n.company + ' · ' + n.age + '</span></span>' +
       '<span class="une__grand">' + delta(n.change) + '</span>' +
       courbe(n) +
       '<h2 class="une__titre">' + n.title + '</h2>' +
@@ -391,8 +390,8 @@
 
   function tabbar() {
     const unread = NEWS.filter((n) => n.unread).length;
-    const tab = (route, ic, label, badge) =>
-      '<button class="tab" data-action="route" data-route="' + route + '"' + (state.route === route ? ' aria-current="page"' : '') + '>' +
+    const tab = (route, ic, label, badge, extra) =>
+      '<button class="tab' + (extra ? ' tab--extra' : '') + '" data-action="route" data-route="' + route + '"' + (state.route === route ? ' aria-current="page"' : '') + '>' +
       icon(ic) + '<span class="tab__label">' + label + '</span>' + (badge ? '<span class="tab__badge">' + badge + '<span class="sr-only"> non lues</span></span>' : '') + '</button>';
     return tab('home', 'home', 'Fil') + tab('notifs', 'bell', 'Alertes', unread) + tab('settings', 'sliders', 'Paramètres');
   }
@@ -401,12 +400,22 @@
   function detailHtml(n) {
     const saved = state.saved.indexOf(n.id) > -1;
     return '<div class="sheet-full" role="dialog" aria-modal="true" aria-label="' + n.title + '">' +
+      (editorial() ? '<button class="lecture__grip" data-action="close" aria-label="Fermer"><span></span></button>' : '') +
       '<div class="sheet-full__bar"><button class="trust" data-action="fiabilite"><b>' + n.trust + ' %</b> de fiabilité' + icon('info') +
         '<span class="sr-only"> : comment ce score est calculé</span></button>' +
         '<span style="display:flex">' +
           '<button class="icon-btn" data-action="save" data-id="' + n.id + '" aria-pressed="' + saved + '" aria-label="' + (saved ? 'Retirer des favoris' : 'Enregistrer') + '">' + icon('bookmark') + '</button>' +
           '<button class="icon-btn" data-action="close" aria-label="Fermer">' + icon('close') + '</button></span></div>' +
       '<div class="sheet-full__body">' +
+        (editorial() ?
+          '<h2 class="lecture__titre">' + n.title + '</h2>' +
+          
+          '<div class="lecture__ligne lecture__ligne--gras"><span>Fait :</span><p>' + n.fait + '</p></div>' +
+          '<div class="lecture__ligne"><span>Impact :</span><p>' + n.impact + '</p></div>' +
+          '<div class="lecture__ligne"><span>Analyse :</span><div>' + n.analysis.map((p) => '<p>' + p + '</p>').join('') + '</div></div>' +
+          '<div class="lecture__ligne lecture__ligne--source"><span>Source :</span><div><p><a href="#" data-action="source">' + n.source + '</a></p><p>' + n.date + '</p></div></div>'
+        : '') +
+        (editorial() ? '<div hidden>' : '') +
         '<div class="detail__head"><div><span class="kicker">' + n.cats[0] + ' · ' + n.company + '</span>' +
           '<h2 class="detail__title">' + n.title + '</h2><p class="detail__stand">' + n.lead + '</p></div>' +
           '<div class="detail__quote">' + delta(n.change) + '<span class="detail__ticker">' + n.ticker + '</span></div></div>' +
@@ -414,6 +423,7 @@
           '<div class="brief__row"><span class="kicker">L’impact</span><p>' + n.impact + '</p></div></div>' +
         '<div class="analysis"><h3>Analyse Sentia</h3>' + n.analysis.map((p) => '<p>' + p + '</p>').join('') + '</div>' +
         '<p class="source">Source : <a href="#" data-action="source">' + n.source + '</a> · ' + n.date + '</p>' +
+        (editorial() ? '</div>' : '') +
       '</div>' +
       '<div class="sheet-full__foot"><button class="btn" data-action="broker">Voir les courtiers</button></div></div>';
   }
@@ -594,6 +604,8 @@
   /* Rendu global */
   function render() {
     document.documentElement.dataset.theme = state.dark ? 'dark' : 'light';
+    document.documentElement.dataset.route = state.route;
+    document.documentElement.classList.remove('is-scrolled');
     $('masthead').innerHTML = masthead();
 
     // Barre d'onglets : créée une seule fois, ensuite on déplace l'indicateur (il glisse)
@@ -960,3 +972,12 @@ document.addEventListener('click', (e) => {
     if (actif) actif.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'instant' });
   });
 });
+
+
+// Défilement : le haut se range, favoris et recherche passent dans la barre du bas
+document.addEventListener('scroll', (e) => {
+  const el = e.target;
+  if (!el || el === document || !el.classList || el.classList.contains('carrousel__piste') || el.classList.contains('filters')) return;
+  if (el.scrollHeight <= el.clientHeight) return;
+  document.documentElement.classList.toggle('is-scrolled', el.scrollTop > 36);
+}, true);
