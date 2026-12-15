@@ -1,546 +1,2028 @@
 /* ==========================================================================
-   SENTIA — e3-1 · Écran d'accueil (fil d'actualité)
-   Direction : éditoriale, sobre, fond clair, palette neutre + UNE couleur
-   d'accent (Piste A retenue + arrondis plus doux de la piste hybride).
-   Approche : mobile first (360–767 px), enrichie à partir de 768 px.
-
-   Sommaire
-     1. Variables (design tokens)    5. Filtres
-     2. Polices                      6. Cartes d'actualité (CSS Grid)
-     3. Base & utilitaires           7. Navigation basse
-     4. En-tête                      8. Pied de page
-                                     9. Bureau (min-width: 768px)
+   SENTIA — Site final (base Piste A + piste hybride : fond blanc, accent unique, arrondis modérés)
+   Variables nommées selon la fiche e3-1 (--color-*, --space-*, --radius-card, --font-sans).
+   Sommaire : 1 Variables · 2 Base · 3 Cadre · 4 Masthead · 5 Fil & cartes
+              6 Recherche · 7 Fiche détail · 8 Feuilles · 9 Onboarding
+              10 Notifications · 11 Réglages · 12 Navigation · 13 Board
    ========================================================================== */
 
 /* 1. VARIABLES ------------------------------------------------------------
-   Palette 60-30-10 :
-     60 % fond blanc · 30 % gris neutres · 10 % accent bleu nuit
-     (+ rouge réservé aux baisses). Rapports de contraste calculés (WCAG) :
-       texte #1b1f27 / blanc ........ 16,6:1     accent #023564 / blanc .. 12,4:1
-       muted #4b5563 / blanc ........  7,6:1     rouge  #b3261e / blanc ..  6,5:1
+   Design tokens demandés par la fiche e3-1 (noms conservés) + extras Sentia.
+   Palette 60-30-10 : 60 % fond blanc · 30 % gris neutres · 10 % accent bleu nuit
+   (le rouge est réservé aux baisses et alertes).
+   Contrastes : texte / fond 16,6:1 · muted / fond 7,6:1 · primary / blanc 12,4:1
    ------------------------------------------------------------------------ */
 :root {
-  /* Couleurs */
+  /* Couleurs (tokens de la fiche) */
   --color-bg: #ffffff;
   --color-surface: #ffffff;
-  --color-surface-alt: #f3f4f6;      /* gris très clair : barres, pastilles */
-  --color-border: #d1d5db;           /* séparateurs et bordures de carte */
   --color-text: #1b1f27;             /* anthracite */
   --color-text-muted: #4b5563;
-  --color-primary: #023564;          /* l'unique couleur d'accent */
+  --color-primary: #023564;          /* unique couleur d'accent */
   --color-primary-hover: #012648;
-  --color-on-primary: #ffffff;
-  --color-down: #b3261e;             /* baisses et alertes */
+
+  /* Couleurs (extras Sentia) */
+  --color-on-primary: #ffffff;       /* texte posé sur l'accent */
+  --color-surface-alt: #fafafa;      /* gris très clair */
+  --color-pearl: #e5e7eb;            /* gris perle (états inactifs) */
+  --color-border: #d1d5db;           /* contours de contrôles */
+  --color-hairline: #eceef0;         /* filets entre les blocs : à peine visibles */
+  --color-up: var(--color-primary);  /* hausse : accent + flèche + signe + */
+  --color-down: #b3261e;             /* baisse : rouge + flèche + signe − */
+  --color-backdrop: rgba(27, 31, 39, .4);
 
   /* Typographie */
+  --font-sans: "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-signature: "Newsreader", "Iowan Old Style", Georgia, serif;   /* typo signature Sentia : titres, chiffres clés, marque */
   --font-serif: var(--font-signature);
-  --font-sans: "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;
 
-  --text-xs: 0.75rem;     /* 12 px */
-  --text-sm: 0.875rem;    /* 14 px */
-  --text-md: 1rem;        /* 16 px */
-  --text-lg: 1.25rem;     /* 20 px — titres de cartes */
-  --text-xl: 1.75rem;     /* 28 px — titre de page */
+  --text-xs: .6875rem;   /* 11 */
+  --text-sm: .8125rem;   /* 13 */
+  --text-md: .9375rem;   /* 15 */
+  --text-lg: 1.125rem;   /* 18 */
+  --text-xl: 1.5rem;     /* 24 */
+  --text-2xl: 2rem;      /* 32 */
 
-  /* Espacements (échelle de 8 px) */
+  /* Espacements (échelle de la fiche : 4 · 8 · 16 · 24, prolongée) */
   --space-1: 4px;
   --space-2: 8px;
+  --space-2h: 12px;      /* intermédiaire utilisé par les cartes */
   --space-3: 16px;
   --space-4: 24px;
   --space-5: 32px;
+  --space-6: 48px;
+  --gutter: 20px;
 
-  /* Formes : arrondis modérés */
+  /* Formes : arrondis modérés (piste hybride) */
   --radius-card: 12px;
-  --radius-control: 10px;
-  --radius-pill: 999px;
+  --radius-control: 8px;
+  --radius-sm: 2px;
+  --shadow-sheet: 0 -6px 24px rgba(27, 31, 39, .10);
+  --shadow-phone: 0 30px 60px rgba(27, 31, 39, .25);
 
-  --container-max: 1080px;
-  --nav-height: 72px;
-}
-
-/* 2. POLICES --------------------------------------------------------------
-   Fichiers déjà présents dans le projet (Piste A). Si le chargement échoue,
-   les polices de secours ci-dessus prennent le relais.
-   ------------------------------------------------------------------------ */
-@font-face {
-  font-family: "Montserrat";
-  src: url("Projet%20Finance/R%C3%A9alisations/piste-a-editoriale/fonts/Montserrat-Regular.ttf") format("truetype");
-  font-weight: 300 400;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Montserrat";
-  src: url("Projet%20Finance/R%C3%A9alisations/piste-a-editoriale/fonts/Montserrat-Medium.ttf") format("truetype");
-  font-weight: 500 600;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Montserrat";
-  src: url("Projet%20Finance/R%C3%A9alisations/piste-a-editoriale/fonts/Montserrat-Bold.ttf") format("truetype");
-  font-weight: 700 900;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Newsreader";
-  src: url("Projet%20Finance/R%C3%A9alisations/piste-a-editoriale/fonts/Newsreader-Variable.ttf") format("truetype");
-  font-weight: 200 800;
-  font-display: swap;
+  /* Transitions */
+  --t-fast: 140ms ease;
+  --t-med: 260ms cubic-bezier(.2, .7, .2, 1);
 }
 
-/* 3. BASE & UTILITAIRES -------------------------------------------------- */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+/* Version « Avant » (bouton de comparaison) : valeurs d'origine de la Piste A.
+   On ne change QUE les valeurs des variables ; aucune règle n'est dupliquée. */
+[data-version="avant"] {
+  --color-bg: #fbf8f2;
+  --color-surface: #fbf8f2;
+  --color-text: #14213d;
+  --color-text-muted: #4f596b;
+  --color-primary: #14213d;
+  --color-primary-hover: #0c1630;
+  --color-on-primary: #fbf8f2;
+  --color-surface-alt: #f3efe6;
+  --color-pearl: #e4e6e9;
+  --color-hairline: #d5d3cc;
+  --color-border: #d5d3cc;
+  --color-up: #2d5e46;
+  --color-down: #8a2f38;
+  --color-backdrop: rgba(20, 33, 61, .38);
+  --radius-card: 10px;
+  --radius-control: 4px;
 }
-
+/* Thème sombre (réglage « Apparence ») : mêmes noms, autres valeurs */
+[data-theme="dark"] {
+  --color-bg: #0f1520;
+  --color-surface: #151c2a;
+  --color-text: #f3f4f6;
+  --color-text-muted: #b6bdc9;
+  --color-primary: #9cc2f0;
+  --color-primary-hover: #b8d4f5;
+  --color-on-primary: #0f1520;
+  --color-surface-alt: #1c2535;
+  --color-pearl: #2a3446;
+  --color-hairline: #2a3446;
+  --color-border: #374155;
+  --color-down: #f2a29a;
+  --color-backdrop: rgba(0, 0, 0, .6);
+}
+/* 2. BASE ----------------------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: 16px; }
 body {
-  margin: 0;
-  background-color: var(--color-bg);
-  color: var(--color-text);
+  margin: 0; min-height: 100vh;
+  display: grid; place-items: center;
+  background: #cfd2d8;
   font-family: var(--font-sans);
-  font-size: var(--text-md);
-  line-height: 1.5;
+  color: var(--color-text);
   -webkit-font-smoothing: antialiased;
 }
-
-h1, h2, h3, p, ul {
-  margin: 0;
+button, input { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; }
+h1, h2, h3, p { margin: 0; }
+ul { list-style: none; margin: 0; padding: 0; }
+:focus-visible { outline: 2px solid var(--color-text); outline-offset: 2px; }
+[hidden] { display: none !important; }
+svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.serif { font-family: var(--font-serif); }
+.kicker {
+  font-size: var(--text-xs); letter-spacing: .12em; text-transform: uppercase;
+  color: var(--color-text-muted); font-weight: 600;
 }
 
-ul {
-  padding: 0;
-  list-style: none;
+/* 3. CADRE SMARTPHONE ----------------------------------------------------- */
+.phone {
+  width: 414px; height: 868px; padding: 12px;
+  background: #0e1626; border-radius: 54px;
+  box-shadow: var(--shadow-phone);
+}
+.app {
+  position: relative; overflow: hidden;
+  width: 390px; height: 844px;
+  border-radius: 42px;
+  background: var(--color-bg);
+  display: flex; flex-direction: column;
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
+/* 4. MASTHEAD (en-tête de journal) --------------------------------------- */
+.masthead { padding: 22px var(--gutter) 0; flex: none; }
+.masthead__row { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+.brand { display: flex; align-items: baseline; gap: var(--space-2); }
+.brand__name { font-family: var(--font-serif); font-size: 1.75rem; font-weight: 600; letter-spacing: -.01em; line-height: 1; }
+.brand__mark { width: 22px; height: 22px; align-self: center; }
+.masthead__actions { display: flex; gap: var(--space-1); }
+.icon-btn { width: 44px; height: 44px; display: grid; place-items: center; border-radius: var(--radius-control); transition: background var(--t-fast); }
+.icon-btn:hover { background: var(--color-surface-alt); }
+.icon-btn[aria-pressed="true"] svg { fill: currentColor; }
+.masthead__dateline {
+  display: flex; justify-content: space-between; margin-top: var(--space-2);
+  padding: var(--space-2) 0; border-top: 2px solid var(--color-text); border-bottom: 1px solid var(--color-text);
+  font-size: var(--text-xs); letter-spacing: .08em; text-transform: uppercase; color: var(--color-text-muted);
 }
 
-button {
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
+.view { flex: 1; overflow-y: auto; padding: var(--space-3) var(--gutter) 108px; scrollbar-width: none; outline: 0; }
+.view::-webkit-scrollbar { display: none; }
+.section-title { font-family: var(--font-serif); font-size: var(--text-xl); font-weight: 500; line-height: 1.15; margin: var(--space-2) 0 var(--space-2h); }
+
+/* Onglets de filtre : style « rubriques de journal » */
+.filters { display: flex; gap: var(--space-3); overflow-x: auto; border-bottom: 1px solid var(--color-border); scrollbar-width: none; margin-bottom: var(--space-1); }
+.filters::-webkit-scrollbar { display: none; }
+.filter {
+  flex: none; padding: var(--space-2h) 0 calc(var(--space-2h) - 2px); min-height: 44px;
+  font-size: var(--text-sm); letter-spacing: .06em; text-transform: uppercase; font-weight: 600;
+  color: var(--color-text-muted); border-bottom: 2px solid transparent; transition: color var(--t-fast);
+}
+.filter[aria-pressed="true"] { color: var(--color-primary); border-bottom-color: var(--color-primary); }
+
+/* 5. FIL & CARTES --------------------------------------------------------- */
+.feed > li { border-bottom: 1px solid var(--color-border); }
+.card {
+  display: grid; grid-template-columns: 52px 1fr auto; column-gap: var(--space-2h);
+  width: 100%; text-align: left; padding: var(--space-3) 0; align-items: start;
+  transition: background var(--t-fast);
+}
+.card:hover { background: var(--color-surface-alt); }
+.monogram {
+  width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--color-text);
+  display: grid; place-items: center;
+  font-family: var(--font-serif); font-size: 1.05rem; font-weight: 600; letter-spacing: -.02em;
+}
+.card__ticker { margin-top: var(--space-2); font-size: var(--text-xs); letter-spacing: .1em; font-weight: 600; text-align: center; width: 48px; color: var(--color-text-muted); }
+.card__title { font-family: var(--font-serif); font-size: var(--text-lg); line-height: 1.22; font-weight: 600; margin: 2px 0 var(--space-2); }
+.card__teaser { font-size: var(--text-sm); line-height: 1.45; color: var(--color-text-muted); }
+.card__meta { margin-top: var(--space-2); font-size: var(--text-xs); color: var(--color-text-muted); letter-spacing: .02em; }
+.card__meta b { font-weight: 600; }
+
+/* Variation : signe + flèche + couleur (jamais la couleur seule) */
+.delta { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; font-weight: 600; font-size: var(--text-md); white-space: nowrap; }
+.delta svg { width: 12px; height: 12px; fill: currentColor; stroke: none; }
+.delta--up { color: var(--color-up); }
+.delta--down { color: var(--color-down); }
+.delta--flat { color: var(--color-text-muted); }
+
+/* 6. RECHERCHE ------------------------------------------------------------ */
+.searchbar { display: flex; align-items: center; gap: var(--space-2); border-bottom: 1.5px solid var(--color-text); padding-bottom: var(--space-2); margin-bottom: var(--space-2h); }
+.searchbar input { flex: 1; min-width: 0; border: 0; background: transparent; font-family: var(--font-serif); font-size: var(--text-lg); padding: var(--space-2) 0; outline: 0; }
+.searchbar input::placeholder { color: var(--color-text-muted); font-style: italic; }
+.result-count { font-size: var(--text-xs); letter-spacing: .1em; text-transform: uppercase; color: var(--color-text-muted); font-weight: 600; margin: var(--space-2h) 0 0; }
+.empty { text-align: center; padding: var(--space-6) var(--space-3); }
+.empty__title { font-family: var(--font-serif); font-size: var(--text-xl); margin-bottom: var(--space-2); }
+.empty p { color: var(--color-text-muted); line-height: 1.5; font-size: var(--text-md); }
+.empty .rule { width: 40px; height: 2px; background: var(--color-text); margin: 0 auto var(--space-3); }
+
+/* 7. FICHE DÉTAIL --------------------------------------------------------- */
+.layer { position: absolute; inset: 0; z-index: 10; background: var(--color-backdrop); backdrop-filter: blur(3px); animation: fade var(--t-med); }
+.layer--detail-open { z-index: 20; }
+@keyframes fade { from { opacity: 0; } }
+@keyframes rise { from { transform: translateY(24px); opacity: 0; } }
+.sheet-full {
+  position: absolute; left: 12px; right: 12px; top: 64px; bottom: 100px;
+  background: var(--color-bg); border-radius: var(--radius-card); border: 1px solid var(--color-border);
+  display: flex; flex-direction: column; overflow: hidden; animation: rise var(--t-med);
+}
+.sheet-full__bar { display: flex; align-items: center; justify-content: space-between; padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3); border-bottom: 1px solid var(--color-border); flex: none; }
+.trust { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-xs); letter-spacing: .04em; color: var(--color-text-muted); }
+.trust b { color: var(--color-text); font-size: var(--text-sm); }
+/* Le score est cliquable : il ouvre son explication (cible tactile de 44 px) */
+button.trust { min-height: 44px; padding: 0 var(--space-1); margin-left: calc(-1 * var(--space-1)); border-radius: var(--radius-control); }
+button.trust:hover { background: var(--color-surface-alt); }
+.trust svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.sheet__liste { display: grid; gap: var(--space-2h); margin: 0 0 var(--space-3); padding: 0; list-style: none; font-size: var(--text-sm); line-height: 1.5; color: var(--color-text-muted); }
+.sheet__liste strong { color: var(--color-text); }
+.sheet-full__body { flex: 1; overflow-y: auto; padding: var(--space-3) var(--space-3) var(--space-4); scrollbar-width: none; }
+.sheet-full__body::-webkit-scrollbar { display: none; }
+.detail__head { display: grid; grid-template-columns: 1fr auto; gap: var(--space-2h); align-items: start; }
+.detail__title { font-family: var(--font-serif); font-size: 1.625rem; line-height: 1.12; font-weight: 600; margin: var(--space-2) 0 var(--space-2); letter-spacing: -.01em; }
+.detail__stand { font-family: var(--font-serif); font-style: italic; font-size: var(--text-md); line-height: 1.45; color: var(--color-text-muted); }
+.detail__quote { text-align: right; border-left: 1px solid var(--color-border); padding-left: var(--space-2h); }
+.detail__quote .delta { font-size: var(--text-lg); }
+.detail__ticker { display: block; margin-top: var(--space-1); font-size: var(--text-xs); letter-spacing: .1em; color: var(--color-text-muted); font-weight: 600; }
+.brief { margin: var(--space-4) 0 var(--space-3); border-top: 2px solid var(--color-text); }
+.brief__row { display: grid; grid-template-columns: 78px 1fr; gap: var(--space-2h); padding: var(--space-2h) 0; border-bottom: 1px solid var(--color-border); }
+.brief__row p { font-size: var(--text-md); line-height: 1.5; }
+.analysis h3 { font-family: var(--font-serif); font-size: var(--text-lg); margin-bottom: var(--space-2); }
+.analysis p { font-family: var(--font-serif); font-size: 1.0125rem; line-height: 1.6; margin-bottom: var(--space-2h); }
+.source { display: block; margin-top: var(--space-3); padding-top: var(--space-2h); border-top: 1px solid var(--color-border); font-size: var(--text-xs); line-height: 1.5; color: var(--color-text-muted); }
+.source a { color: var(--color-text); text-decoration: underline; text-underline-offset: 3px; }
+.sheet-full__foot { padding: var(--space-2h) var(--space-3) var(--space-3); border-top: 1px solid var(--color-border); flex: none; background: var(--color-bg); }
+
+/* Boutons */
+.btn {
+  display: flex; align-items: center; justify-content: center; gap: var(--space-2);
+  width: 100%; min-height: 48px; padding: 0 var(--space-3);
+  background: var(--color-primary); color: var(--color-on-primary); border: 1px solid var(--color-primary);
+  border-radius: var(--radius-control); font-size: var(--text-sm); font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
+  transition: opacity var(--t-fast);
+}
+.btn:hover { background: var(--color-primary-hover); border-color: var(--color-primary-hover); }
+.btn[disabled] { background: var(--color-pearl); border-color: var(--color-pearl); color: var(--color-text-muted); cursor: not-allowed; }
+.btn--ghost { background: transparent; color: var(--color-text); }
+.btn--auto { width: auto; }
+
+/* 8. FEUILLES (courtiers, à propos) -------------------------------------- */
+.sheet {
+  position: absolute; left: 0; right: 0; bottom: 0; background: var(--color-bg);
+  border-radius: var(--radius-card) var(--radius-card) 0 0; padding: var(--space-2) var(--gutter) var(--space-4);
+  box-shadow: var(--shadow-sheet); animation: rise var(--t-med);
+}
+.sheet__grip { width: 36px; height: 3px; border-radius: 2px; background: var(--color-border); margin: var(--space-2) auto var(--space-3); }
+.sheet__title { font-family: var(--font-serif); font-size: var(--text-xl); line-height: 1.15; font-weight: 500; margin-bottom: var(--space-2); }
+.sheet__lead { font-size: var(--text-sm); line-height: 1.5; color: var(--color-text-muted); margin-bottom: var(--space-3); }
+.broker {
+  display: flex; align-items: center; justify-content: space-between; width: 100%;
+  padding: var(--space-3) var(--space-2h); margin-bottom: var(--space-2); text-align: left;
+  border: 1px solid var(--color-text); border-radius: var(--radius-control); transition: background var(--t-fast);
+}
+.broker:hover { background: var(--color-surface-alt); }
+.broker__name { font-family: var(--font-serif); font-size: var(--text-lg); font-weight: 600; display: block; }
+.broker__cta { font-size: var(--text-sm); color: var(--color-text-muted); }
+.sheet__cancel { display: block; margin: var(--space-2h) auto 0; min-height: 44px; padding: 0 var(--space-4); font-size: var(--text-sm); letter-spacing: .1em; text-transform: uppercase; font-weight: 600; color: var(--color-text-muted); }
+
+/* 9. ONBOARDING ----------------------------------------------------------- */
+.onb {
+  position: absolute; left: 20px; right: 20px; top: 84px; bottom: 96px;
+  background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-card);
+  padding: var(--space-4) var(--space-4) var(--space-3); display: flex; flex-direction: column; animation: rise var(--t-med);
+}
+.onb__title { font-family: var(--font-serif); font-size: var(--text-2xl); line-height: 1.08; font-weight: 500; letter-spacing: -.015em; margin: var(--space-3) 0 var(--space-2h); }
+.onb__rule { width: 48px; height: 2px; background: var(--color-primary); margin-bottom: var(--space-3); }
+.onb__lead { font-family: var(--font-serif); font-size: var(--text-lg); line-height: 1.5; color: var(--color-text-muted); }
+.onb__body { flex: 1; overflow-y: auto; scrollbar-width: none; }
+.onb__foot { flex: none; display: flex; flex-direction: column; align-items: center; gap: var(--space-3); padding-top: var(--space-2h); }
+.dots { display: flex; gap: 6px; }
+.dots span { width: 22px; height: 3px; background: var(--color-pearl); }
+.dots span[aria-current="true"] { background: var(--color-primary); }
+.steps { margin-top: var(--space-2h); border-top: 2px solid var(--color-text); }
+.steps li { display: grid; grid-template-columns: 34px 1fr; gap: var(--space-2h); padding: var(--space-2h) 0; border-bottom: 1px solid var(--color-border); }
+.steps__n { font-family: var(--font-serif); font-size: var(--text-xl); line-height: 1; color: var(--color-text-muted); }
+.steps strong { display: block; font-size: var(--text-xs); letter-spacing: .12em; text-transform: uppercase; margin-bottom: 2px; }
+.steps span { font-family: var(--font-serif); font-size: var(--text-md); line-height: 1.4; color: var(--color-text-muted); }
+.checks { margin-top: var(--space-2); }
+.check { display: flex; align-items: center; gap: var(--space-2h); width: 100%; min-height: 48px; border-bottom: 1px solid var(--color-border); text-align: left; font-family: var(--font-serif); font-size: var(--text-lg); }
+.check__box { width: 20px; height: 20px; border: 1.5px solid var(--color-text); border-radius: var(--radius-sm); display: grid; place-items: center; flex: none; }
+.check__box svg { width: 14px; height: 14px; stroke: var(--color-on-primary); stroke-width: 2.4; fill: none; opacity: 0; }
+.check[aria-checked="true"] .check__box { background: var(--color-primary); }
+.check[aria-checked="true"] .check__box svg { opacity: 1; }
+.link-btn { min-height: 44px; font-size: var(--text-sm); text-decoration: underline; text-underline-offset: 3px; color: var(--color-text); }
+
+/* 10. NOTIFICATIONS ------------------------------------------------------- */
+.chips { display: flex; gap: var(--space-2); flex-wrap: wrap; align-items: center; margin-bottom: var(--space-2); }
+.chip { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 32px; padding: 0 var(--space-2h); border: 1px solid var(--color-text); border-radius: 100px; font-size: var(--text-sm); }
+.chip svg { width: 12px; height: 12px; }
+.notif { position: relative; }
+.notif .card { padding-left: var(--space-2h); }
+.notif--unread .card { background: var(--color-surface-alt); }
+.notif__flag { display: inline-flex; align-items: center; gap: 4px; font-size: var(--text-xs); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--color-down); margin-bottom: 4px; }
+.notif__flag svg { width: 14px; height: 14px; }
+.notif__dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--color-text); margin-right: 6px; vertical-align: 1px; }
+.side { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-2); }
+
+/* 11. RÉGLAGES ------------------------------------------------------------ */
+.group { margin-top: var(--space-4); }
+.group:first-of-type { margin-top: var(--space-2); }
+.group__label { padding-bottom: var(--space-2); border-bottom: 2px solid var(--color-text); }
+.row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2h); width: 100%; min-height: 56px; padding: var(--space-2h) 0; border-bottom: 1px solid var(--color-border); text-align: left; }
+.row__main { font-family: var(--font-serif); font-size: var(--text-lg); line-height: 1.25; }
+.row__sub { display: block; margin-top: 2px; font-family: var(--font-sans); font-size: var(--text-sm); color: var(--color-text-muted); }
+.row svg { color: var(--color-text-muted); }
+.switch { width: 48px; height: 28px; border: 1.5px solid var(--color-text); border-radius: 100px; position: relative; flex: none; transition: background var(--t-fast); }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 19px; height: 19px; border-radius: 50%; background: var(--color-text); transition: transform var(--t-fast), background var(--t-fast); }
+.switch[aria-checked="true"] { background: var(--color-primary); }
+.switch[aria-checked="true"]::after { transform: translateX(20px); background: var(--color-bg); }
+.fineprint { margin-top: var(--space-4); font-size: var(--text-xs); line-height: 1.5; color: var(--color-text-muted); }
+
+/* 12. NAVIGATION BASSE ---------------------------------------------------- */
+.tabbar {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 30;
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  padding: var(--space-2) var(--space-3) var(--space-3); background: var(--color-bg); border-top: 1px solid var(--color-text);
+}
+.tab { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 52px; padding-top: var(--space-2); color: var(--color-text-muted); font-size: var(--text-xs); letter-spacing: .1em; text-transform: uppercase; font-weight: 600; position: relative; }
+.tab[aria-current="page"] { color: var(--color-text); }
+.tab[aria-current="page"]::before { content: ""; position: absolute; top: -9px; left: 30%; right: 30%; height: 3px; background: var(--color-primary); }
+.tab__badge { position: absolute; top: 4px; left: calc(50% + 8px); min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--color-text); color: var(--color-on-primary); font-size: 10px; display: grid; place-items: center; letter-spacing: 0; }
+
+/* Splash */
+.splash { position: absolute; inset: 0; z-index: 50; background: var(--color-bg); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.splash__brand { font-family: var(--font-serif); font-size: 3.25rem; font-weight: 500; letter-spacing: -.02em; margin-top: var(--space-2h); }
+.splash__tag { font-family: var(--font-serif); font-style: italic; color: var(--color-text-muted); margin-top: var(--space-2); }
+.splash__status { position: absolute; bottom: 132px; left: 40px; right: 40px; text-align: center; }
+.splash__status p { font-size: var(--text-xs); letter-spacing: .12em; text-transform: uppercase; color: var(--color-text-muted); margin-bottom: var(--space-2h); }
+.progress { height: 2px; background: var(--color-pearl); }
+.progress i { display: block; height: 100%; width: 0; background: var(--color-primary); animation: load 1.6s ease-out forwards; }
+@keyframes load { to { width: 100%; } }
+
+/* Mode « embed » (captures) : pas de marge */
+.embed body { display: block; background: transparent; min-height: 0; }
+.embed .phone { width: 390px; height: 844px; padding: 0; background: none; box-shadow: none; border-radius: 0; }
+
+/* 13. BOARD DE PRÉSENTATION ---------------------------------------------- */
+.board { width: 1360px; padding: 56px 48px 40px; background: #e9e6df; margin: 0 auto; }
+.board__head { display: flex; justify-content: space-between; align-items: baseline; border-top: 3px solid #14213d; border-bottom: 1px solid #14213d; padding: 14px 0; margin-bottom: 48px; }
+.board__head h1 { font-family: var(--font-serif); font-size: 2.4rem; font-weight: 500; letter-spacing: -.02em; }
+.board__head p { font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: #4a5468; }
+.board__grid { display: grid; grid-template-columns: repeat(3, 414px); gap: 44px 32px; justify-content: center; }
+.board figure { margin: 0; }
+.board figcaption { margin-top: 16px; text-align: center; font-family: var(--font-serif); font-size: 1rem; color: #14213d; }
+.board figcaption span { display: block; font-family: var(--font-sans); font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; color: #5f6878; margin-bottom: 2px; }
+.board iframe { width: 390px; height: 844px; border: 0; display: block; border-radius: 42px; }
+.board .phone { box-shadow: 0 18px 40px rgba(20, 33, 61, .18); }
+
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* Écrans plus larges que le mobile : le cadre reste centré ; sous 430 px, plein écran */
+@media (max-width: 430px) {
+  body { display: block; background: var(--color-bg); }
+  .phone { width: 100%; height: 100dvh; padding: 0; border-radius: 0; box-shadow: none; background: none; }
+  .app { width: 100%; height: 100%; border-radius: 0; }
 }
 
-/* Focus clairement visible pour toute la page (accessibilité clavier) */
-:focus-visible {
-  outline: 3px solid var(--color-primary);
-  outline-offset: 2px;
-}
-
-/* Texte lisible par les lecteurs d'écran uniquement */
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-/* Page : colonne centrée, jamais plus large que l'écran */
-.page {
-  width: 100%;
-  max-width: var(--container-max);
-  margin-inline: auto;
-  padding-inline: var(--space-3);
-}
-
-/* 4. EN-TÊTE ------------------------------------------------------------- */
-.site-header {
-  display: grid;
-  grid-template-columns: 1fr auto;     /* logo à gauche, recherche à droite */
-  align-items: center;
-  padding-block: var(--space-3);
-}
-
-.logo {
-  display: block;
-  width: 48px;
-  color: var(--color-text);
-}
-
-.logo svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.btn-recherche {
-  display: grid;
-  place-items: center;
-  width: 48px;                         /* cible tactile confortable */
-  height: 48px;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--color-surface-alt);
-}
-
-.btn-recherche:hover {
-  background: var(--color-border);
-}
-
-.icone {
-  width: 24px;
-  height: 24px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-/* Titre de page : serif éditorial + date en dessous */
-.intro {
-  padding-block: var(--space-2) var(--space-3);
-}
-
-.intro h1 {
-  font-family: var(--font-serif);
-  font-size: var(--text-xl);
-  font-weight: 500;
-  line-height: 1.15;
-}
-
-.intro .date {
-  margin-top: var(--space-1);
-  font-size: var(--text-xs);
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--color-text-muted);
-}
-
-/* 5. FILTRES -------------------------------------------------------------
-   La barre défile horizontalement DANS son bloc (la page, elle, ne défile
-   jamais en largeur).
-   ------------------------------------------------------------------------ */
-.filtres {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2);
-  background: var(--color-surface-alt);
-  border-radius: var(--radius-pill);
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.filtres::-webkit-scrollbar {
-  display: none;
-}
-
-.filtres__icone {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  color: var(--color-text);
-}
-
-.filtres__liste {
-  display: flex;
-  gap: var(--space-2);
-}
-
-.puce {
-  flex: none;
-  white-space: nowrap;                 /* « Pour vous » reste sur une ligne */
-  min-height: 40px;
-  padding-inline: var(--space-3);
-  border: 1px solid transparent;
-  border-radius: var(--radius-control);
-  background: var(--color-surface);
-  font-size: var(--text-sm);
-  font-weight: 500;
-}
-
-.puce:hover {
-  border-color: var(--color-border);
-}
-
-.puce[aria-pressed="true"] {
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-}
-
-/* 6. CARTES D'ACTUALITÉ --------------------------------------------------
-   Deux niveaux de Grid :
-     - .cartes-grille : la liste (1 colonne sur mobile, 2 dès 768 px)
-     - .carte         : l'intérieur d'une carte (variation + ticker | texte)
-   ------------------------------------------------------------------------ */
-.cartes-grille {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-3);
-  padding-block: var(--space-4);
-}
-
-.carte {
-  position: relative;                  /* sert d'ancre au lien étendu */
-  display: grid;
-  grid-template-columns: 76px minmax(0, 1fr);
-  column-gap: var(--space-3);
-  align-items: start;
-  padding: var(--space-3);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
-}
-
-.carte:hover {
-  border-color: var(--color-primary);
-}
-
-/* Le focus du lien (titre) entoure toute la carte */
-.carte:has(.carte__lien:focus-visible) {
-  outline: 3px solid var(--color-primary);
-  outline-offset: 2px;
-}
-
-.carte__lien:focus-visible {
-  outline: none;
-}
-
-/* Colonne de gauche : variation, pastille, ticker */
-.carte__cote {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-2);
-}
-
-.pastille {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border: 1px solid var(--color-text);
-  border-radius: 50%;
-  font-family: var(--font-serif);
-  font-size: var(--text-md);
-  font-weight: 600;
-}
-
-.ticker {
-  font-size: var(--text-xs);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  color: var(--color-text-muted);
-}
-
-/* Variation : signe + triangle + couleur (jamais la couleur seule) */
-.variation {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.variation::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  background: currentColor;
-}
-
-.variation--hausse { color: var(--color-primary); }
-.variation--hausse::before { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
-
-.variation--baisse { color: var(--color-down); }
-.variation--baisse::before { clip-path: polygon(0 0, 100% 0, 50% 100%); }
-
-.variation--stable { color: var(--color-text-muted); }
-.variation--stable::before { height: 2px; }
-
-/* Colonne de droite : texte */
-.carte__rubrique {
-  font-size: var(--text-xs);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-text-muted);
-}
-
-.carte__titre {
-  margin-block: var(--space-1) var(--space-2);
-  font-family: var(--font-serif);
-  font-size: var(--text-lg);
-  font-weight: 600;
-  line-height: 1.2;
-  overflow-wrap: anywhere;             /* aucun mot ne peut déborder */
-}
-
-/* Lien étendu : toute la carte est cliquable, sans div cliquable */
-.carte__lien::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-}
-
-.carte__resume {
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-}
-
-.carte__meta {
-  margin-top: var(--space-2);
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
-}
-
-.carte__meta strong {
-  color: var(--color-text);
-  font-weight: 600;
-}
-
-/* 7. NAVIGATION BASSE ----------------------------------------------------
-   Barre flottante en bas d'écran (comme sur le wireframe).
-   ------------------------------------------------------------------------ */
-.nav-principale {
-  position: fixed;
-  inset: auto var(--space-3) var(--space-3);
-  max-width: 480px;
-  margin-inline: auto;
-  padding: var(--space-1);
-  background: var(--color-surface-alt);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-}
-
-.nav-principale ul {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--space-1);
-}
-
-.nav-principale a {
-  display: grid;
-  justify-items: center;
-  gap: 2px;
-  min-height: 56px;
-  padding-block: var(--space-2);
-  border-radius: var(--radius-pill);
-  font-size: 0.6875rem;                /* 11 px */
-  font-weight: 500;
-  color: var(--color-text-muted);
-}
-
-.nav-principale a:hover {
-  color: var(--color-text);
-}
-
-.nav-principale a[aria-current="page"] {
-  background: var(--color-surface);
-  color: var(--color-primary);
-  font-weight: 700;
-}
-
-/* 8. PIED DE PAGE -------------------------------------------------------- */
-.site-footer {
-  padding-block: var(--space-2) calc(var(--nav-height) + var(--space-5));  /* place pour la barre fixe */
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
-  text-align: center;
-}
-
-/* 9. BUREAU — à partir de 768 px -----------------------------------------
-   On enrichit seulement : cartes sur 2 colonnes et marges plus généreuses.
-   ------------------------------------------------------------------------ */
-@media (min-width: 768px) {
-  .page {
-    padding-inline: var(--space-5);
-  }
-
-  .cartes-grille {
-    grid-template-columns: repeat(2, 1fr);
-    gap: var(--space-4);
-  }
-
-  .intro h1 {
-    font-size: 2.25rem;
-  }
-}
-
-/* e3-4 : recherche et formulaire de contact */
-.recherche { margin: var(--space-3, 1rem) 0; }
-.recherche label,
-.contact label { display: block; font-weight: 600; margin: .75rem 0 .25rem; }
-.recherche input,
-.contact input,
-.contact textarea {
-  width: 100%; font: inherit; padding: .6rem .75rem;
-  border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-bg); color: var(--color-text);
-}
-.aucun-resultat { color: var(--color-text-muted); padding: var(--space-3, 1rem) 0; }
-.contact { margin-top: 2rem; max-width: 40rem; }
-.contact button {
-  min-height: 44px; padding: .6rem 1.2rem; margin-top: .75rem; font: inherit; font-weight: 600;
-  border: 0; border-radius: 8px; background: var(--color-primary); color: var(--color-on-primary); cursor: pointer;
-}
-.contact button:hover { background: var(--color-primary-hover); }
-/* Tant qu'un champ obligatoire est vide, le bouton est gris ; il devient bleu quand tout est rempli */
-.contact:invalid button { background: #6b7280; cursor: not-allowed; }
-.contact button:focus-visible,
-.recherche input:focus-visible,
-.contact input:focus-visible,
-.contact textarea:focus-visible { outline: 3px solid var(--color-text); outline-offset: 2px; }
+/* Calques modaux au-dessus de la navigation (onboarding, feuilles) */
+#layer-onboarding { z-index: 45; }
+#layer-sheet { z-index: 46; }
 
 /* ==========================================================================
-   SEMAINE 13 : trois micro-interactions, coupées si l'appareil demande moins de mouvement
+   MONTSERRAT (fichiers locaux, aucune dépendance externe)
+   Regular 400 · Medium 500-600 · Bold 700+ — usage sobre : Medium par défaut
    ========================================================================== */
-:root { --color-halo: #c9d7e8; }   /* bleu très clair, tiré de l'accent #023564 */
+@font-face { font-family: "Montserrat"; src: url("fonts/Montserrat-Regular.ttf") format("truetype"); font-weight: 300 400; font-display: swap; }
+@font-face { font-family: "Montserrat"; src: url("fonts/Montserrat-Medium.ttf") format("truetype"); font-weight: 500 600; font-display: swap; }
+@font-face { font-family: "Montserrat"; src: url("fonts/Montserrat-Bold.ttf") format("truetype"); font-weight: 700 900; font-display: swap; }
 
-/* 1. Les boutons glissent d'une couleur à l'autre et montrent un halo au survol : « ceci se clique, je vous ai entendu » */
-button {
-  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
-}
+.masthead { padding-bottom: var(--space-2); border-bottom: 2px solid var(--color-text); }
+.brand__mark { width: 48px; height: auto; color: var(--color-text); }
+.dateline { margin: 0 0 var(--space-2h); font-size: var(--text-xs); font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--color-text-muted); }
+.section-title:has(+ .dateline) { margin-bottom: 2px; }
+.card { grid-template-columns: 68px 1fr; }
+.card__side { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); }
+.card__side .delta { font-size: var(--text-xs); }
+.card__side .card__ticker { margin-top: -2px; }
+.kicker, .filter, .tab, .btn { font-weight: 500; }
 
-button:hover {
-  box-shadow: 0 0 0 4px var(--color-halo);
-}
+/* ==========================================================================
+   NEWSREADER (fichiers locaux) — réservé aux éléments importants :
+   titres, chapeaux, titres de feuilles et d'onboarding
+   ========================================================================== */
+@font-face { font-family: "Newsreader"; src: url("fonts/Newsreader-Variable.ttf") format("truetype"); font-weight: 200 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("fonts/Newsreader-Italic-Variable.ttf") format("truetype"); font-weight: 200 800; font-style: italic; font-display: swap; }
+.section-title, .card__title, .detail__title, .detail__stand, .sheet__title, .onb__title, .onb__lead, .empty__title, .analysis h3, .brief__row p, .row__main { font-family: var(--font-serif); }
+.card__title { font-size: 1.25rem; font-weight: 600; }
+.detail__title { font-size: 1.9rem; font-weight: 600; }
+.section-title, .onb__title, .sheet__title { font-weight: 500; }
+.analysis p { font-family: var(--font-serif); font-size: 1.1rem; }
 
-/* 2. Les cartes arrivent en fondu, au chargement et à chaque recherche : « la liste a changé » */
-@keyframes apparaitre {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
+/* ==========================================================================
+   COMPARATEUR AVANT / APRÈS — visible seulement sur grand écran
+   (à gauche du téléphone) ; masqué sur mobile et dans les captures (?embed)
+   ========================================================================== */
+.comparateur { display: none; }
+
+@media (min-width: 900px) {
+  .comparateur {
+    display: block;
+    position: fixed;
+    left: 32px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 200px;
+    padding: var(--space-3);
+    background: #ffffff;
+    border: 1px solid #c9ced6;
+    border-radius: var(--radius-card);
+    color: #1b1f27;
+    font-family: var(--font-sans);
   }
-  to {
-    opacity: 1;
+  .embed .comparateur { display: none; }
+}
+
+.comparateur__titre { margin: 0 0 var(--space-2); font-size: var(--text-xs); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #4b5563; }
+.comparateur__choix { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-1); padding: var(--space-1); background: #f3f4f6; border-radius: var(--radius-control); }
+.comparateur__btn { min-height: 44px; border-radius: var(--radius-sm); font-size: var(--text-sm); font-weight: 600; color: #4b5563; }
+.comparateur__btn[aria-pressed="true"] { background: #023564; color: #ffffff; }
+.comparateur__btn:hover:not([aria-pressed="true"]) { background: #e5e7eb; }
+.comparateur__aide { margin: var(--space-2) 0 0; font-size: var(--text-xs); line-height: 1.5; color: #4b5563; }
+
+/* ==========================================================================
+   MICRO-ANIMATIONS — douces, courtes (150–450 ms), jamais décoratives.
+   Désactivées automatiquement si l'utilisateur demande moins de mouvement
+   (règle prefers-reduced-motion plus haut dans ce fichier).
+   Sommaire : 1 Courbes · 2 Navigation · 3 Entrées d'écran · 4 Pression
+              5 Calques · 6 Détails · 7 Onboarding · 8 Splash · 9 Thème
+   ========================================================================== */
+
+/* 1. COURBES ------------------------------------------------------------- */
+:root {
+  --ease-out: cubic-bezier(.2, .7, .2, 1);       /* démarrage vif, arrivée douce */
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1); /* léger rebond */
+  --ease-glide: cubic-bezier(.65, 0, .25, 1);     /* glissement symétrique */
+}
+
+/* 2. NAVIGATION BASSE : l'indicateur glisse d'un onglet à l'autre --------- */
+.tabbar { display: block; }
+.tabbar__tabs { display: grid; grid-template-columns: repeat(3, 1fr); }
+.tab[aria-current="page"]::before { display: none; }   /* remplacé par l'indicateur mobile */
+
+.tab-indicator {
+  position: absolute;
+  top: 0;
+  left: var(--space-3);
+  width: calc((100% - 2 * var(--space-3)) / 3);        /* = largeur d'un onglet */
+  height: 3px;
+  pointer-events: none;
+  transition: transform 420ms var(--ease-glide), opacity 200ms ease;
+}
+.tab-indicator::after {
+  content: "";
+  display: block;
+  width: 40%;
+  height: 100%;
+  margin-inline: auto;
+  background: var(--color-primary);
+  border-radius: 0 0 3px 3px;
+}
+
+.tab { transition: color 200ms ease, transform 160ms var(--ease-out); }
+.tab svg { transition: transform 320ms var(--ease-spring); }
+.tab[aria-current="page"] svg { transform: translateY(-2px) scale(1.08); }
+
+/* 3. ENTRÉES D'ÉCRAN : cascade de haut en bas ----------------------------- */
+@keyframes enter-up { from { opacity: 0; transform: translateY(10px); } }
+
+.view--enter > :not(.results):not(.feed) {
+  animation: enter-up 420ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+.view--enter > :nth-child(2) { --i: 1; }
+.view--enter > :nth-child(3) { --i: 2; }
+.view--enter > :nth-child(4) { --i: 3; }
+.view--enter > :nth-child(5) { --i: 4; }
+.view--enter > :nth-child(6) { --i: 5; }
+
+/* Cartes : apparition échelonnée (écran) et fondu (changement de filtre) */
+.feed > li:nth-child(1) { --j: 0; }
+.feed > li:nth-child(2) { --j: 1; }
+.feed > li:nth-child(3) { --j: 2; }
+.feed > li:nth-child(4) { --j: 3; }
+.feed > li:nth-child(5) { --j: 4; }
+.feed > li:nth-child(6) { --j: 5; }
+.feed > li:nth-child(n+7) { --j: 6; }
+
+.view--enter .feed > li {
+  animation: enter-up 460ms var(--ease-out) both;
+  animation-delay: calc(140ms + var(--j, 0) * 55ms);
+}
+.results--swap .feed > li,
+.results--swap .empty {
+  animation: enter-up 340ms var(--ease-out) both;
+  animation-delay: calc(var(--j, 0) * 40ms);
+}
+
+/* 4. PRESSION : tout ce qui se touche répond ------------------------------ */
+.btn, .card, .broker, .row, .filter, .icon-btn, .check {
+  transition: transform 160ms var(--ease-out), background-color 160ms ease,
+              border-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+.btn:active { transform: scale(.98); }
+.card:active, .broker:active, .row:active, .check:active { transform: scale(.99); }
+.icon-btn:active { transform: scale(.9); }
+.tab:active { transform: scale(.94); }
+
+/* Au survol : le titre se souligne en fondu, la flèche de variation bouge d'un pixel */
+.card__title {
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 220ms ease;
+}
+.card:hover .card__title { text-decoration-color: currentColor; }
+.delta svg { transition: transform 220ms var(--ease-out); }
+.card:hover .delta--up svg { transform: translateY(-1px); }
+.card:hover .delta--down svg { transform: translateY(1px); }
+
+/* 5. CALQUES : sortie symétrique de l'entrée ------------------------------ */
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes sink { to { transform: translateY(24px); opacity: 0; } }
+
+.sheet-full, .sheet { animation-timing-function: var(--ease-out); animation-duration: 320ms; }
+.layer.is-closing { animation: fade-out 200ms ease forwards; }
+.layer.is-closing .sheet-full,
+.layer.is-closing .sheet { animation: sink 200ms ease forwards; }
+
+/* 6. DÉTAILS ---------------------------------------------------------------- */
+/* Signet : petit rebond à l'enregistrement */
+@keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.3); } 100% { transform: scale(1); } }
+.icon-btn.is-pop svg { animation: pop 420ms var(--ease-spring); }
+
+/* Case à cocher et interrupteur : la coche apparaît en fondu */
+.check__box { transition: background-color 160ms ease; }
+.check__box svg { transition: opacity 160ms ease; }
+
+/* En-tête : une ombre fine apparaît quand le fil défile */
+.masthead { position: relative; z-index: 2; transition: box-shadow 220ms ease; }
+.masthead--scrolled { box-shadow: 0 8px 14px -10px rgba(27, 31, 39, .45); }
+
+/* Alerte non lue : le point pulse deux fois puis se calme */
+@keyframes pulse-dot {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(2, 53, 100, .35); }
+  50% { box-shadow: 0 0 0 5px rgba(2, 53, 100, 0); }
+}
+.notif__dot { animation: pulse-dot 1.8s ease-out 2; }
+
+/* 7. ONBOARDING : à l'étape suivante, seul le contenu glisse ---------------- */
+@keyframes step-in { from { opacity: 0; transform: translateX(14px); } }
+.onb-static .onb { animation: none; }
+.onb-static .onb__body { animation: step-in 320ms var(--ease-out) both; }
+
+/* 8. SPLASH : fondu de sortie ----------------------------------------------- */
+.splash { transition: opacity 450ms ease; }
+.splash--out { opacity: 0; pointer-events: none; }
+
+/* 9. THÈME : fondu des couleurs au passage clair ↔ sombre -------------------- */
+.theme-fade, .theme-fade * {
+  transition: background-color 300ms ease, color 300ms ease, border-color 300ms ease,
+              fill 300ms ease, stroke 300ms ease !important;
+}
+
+/* ==========================================================================
+   COURBES « FAÇON APPLE » ET TRANSITION PARTAGÉE
+   Règle : ce qui ARRIVE ralentit (ease-out) ; ce qui PART accélère (ease-in) ;
+   ce qui se DÉPLACE entre deux positions démarre et finit en douceur
+   (ease-in-out). Les feuilles utilisent la courbe de ressort d'iOS.
+   ========================================================================== */
+:root {
+  --ease-out: cubic-bezier(.22, 1, .36, 1);       /* arrivée : décélération longue */
+  --ease-in: cubic-bezier(.4, 0, 1, 1);           /* départ : accélération */
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);    /* déplacement entre deux positions */
+  --ease-sheet: cubic-bezier(.32, .72, 0, 1);     /* feuilles (courbe type iOS) */
+  --ease-glide: var(--ease-in-out);
+}
+
+/* Entrées : decélération. Sorties : accélération. */
+.sheet-full, .sheet { animation-timing-function: var(--ease-sheet); animation-duration: 440ms; }
+.layer.is-closing { animation: fade-out 220ms var(--ease-in) forwards; }
+.layer.is-closing .sheet-full,
+.layer.is-closing .sheet { animation: sink 220ms var(--ease-in) forwards; }
+.splash { transition: opacity 450ms var(--ease-in-out); }
+.tab-indicator { transition: transform 460ms var(--ease-in-out), opacity 200ms ease; }
+
+/* Transition partagée : la carte s'agrandit en fiche (et inversement) */
+.vt-active .layer,
+.vt-active .layer .sheet-full,
+.vt-active .layer .sheet { animation: none !important; }
+
+::view-transition-group(carte-fiche) {
+  animation-duration: 480ms;
+  animation-timing-function: var(--ease-sheet);
+  border-radius: var(--radius-card);
+  overflow: clip;
+}
+::view-transition-old(carte-fiche),
+::view-transition-new(carte-fiche) { height: 100%; object-fit: cover; object-position: top; }
+::view-transition-old(root),
+::view-transition-new(root) { animation-duration: 260ms; animation-timing-function: var(--ease-in-out); }
+
+/* Geste : la zone de départ ne doit pas faire défiler la page sur écran tactile */
+.sheet-full__bar, .sheet { touch-action: none; }
+.sheet-full__bar, .sheet__grip { cursor: grab; }
+
+/* ==========================================================================
+   RESPIRATION (option C) — plus d'espace négatif, aucun contenu retiré.
+   Tout passe par des variables : la version « Avant » remet les anciennes
+   valeurs plus bas, pour que le bouton Avant / Après montre la vraie différence.
+   Rythme : groupes de texte serrés entre eux, grands vides entre les groupes.
+   ========================================================================== */
+:root {
+  --gutter: 28px;               /* marges latérales de l'écran */
+  --bottom-room: 150px;         /* place sous la dernière carte (barre fixe) */
+
+  /* En-tête et titre de page */
+  --masthead-rule: 1px solid var(--color-hairline);
+  --top-gap: 36px;              /* trait → titre de page */
+  --date-gap: 10px;             /* titre → date */
+  --filters-gap: 28px;          /* date → filtres */
+  --list-gap: 28px;             /* filtres → première carte */
+
+  /* Cartes */
+  --card-pad-y: 32px;           /* marge au-dessus et en dessous du contenu d'une carte */
+  --card-col: 76px;             /* colonne de gauche : variation, cercle, ticker */
+  --card-gap: 20px;             /* colonne de gauche ↔ texte */
+  --side-gap: 14px;             /* variation → cercle */
+  --ticker-gap: 2px;            /* cercle → ticker */
+  --kicker-gap: 8px;            /* rubrique → titre */
+  --title-gap: 14px;            /* titre → résumé */
+  --meta-gap: 18px;             /* résumé → fiabilité et heure */
+  --teaser-size: var(--text-md);
+  --teaser-lh: 1.65;
+  --meta-size: .75rem;          /* 12 px */
+
+  --tabbar-rule: 1px solid var(--color-hairline);
+}
+
+/* Version « Avant » : valeurs d'origine de la Piste A */
+[data-version="avant"] {
+  --gutter: 20px;
+  --bottom-room: 108px;
+  --masthead-rule: 2px solid var(--color-text);
+  --top-gap: 8px;
+  --date-gap: 2px;
+  --filters-gap: 12px;
+  --list-gap: 4px;
+  --card-pad-y: 16px;
+  --card-col: 68px;
+  --card-gap: 12px;
+  --side-gap: 8px;
+  --ticker-gap: -2px;
+  --kicker-gap: 2px;
+  --title-gap: 8px;
+  --meta-gap: 8px;
+  --teaser-size: var(--text-sm);
+  --teaser-lh: 1.45;
+  --meta-size: var(--text-xs);
+  --tabbar-rule: 1px solid var(--color-text);
+}
+
+/* Page blanche en version « Après » (autour du téléphone aussi) */
+html[data-version="apres"] body { background: #ffffff; }
+
+/* En-tête */
+.masthead { padding-inline: var(--gutter); padding-bottom: var(--space-3); border-bottom: var(--masthead-rule); }
+.view { padding: var(--space-4) var(--gutter) var(--bottom-room); }
+.section-title { margin-top: var(--top-gap); }
+.section-title:has(+ .dateline) { margin-bottom: var(--date-gap); }
+.dateline { margin-bottom: var(--filters-gap); }
+.filters { margin-bottom: var(--list-gap); border-bottom-color: var(--color-hairline); }
+
+/* Cartes */
+.feed > li { border-bottom-color: var(--color-hairline); }
+.card {
+  grid-template-columns: var(--card-col) 1fr;
+  column-gap: var(--card-gap);
+  padding-block: var(--card-pad-y);
+}
+.card__side { gap: var(--side-gap); }
+.card__side .card__ticker { margin-top: var(--ticker-gap); }
+.card__title { margin: var(--kicker-gap) 0 var(--title-gap); line-height: 1.25; }
+.card__teaser { font-size: var(--teaser-size); line-height: var(--teaser-lh); }
+.card__meta { margin-top: var(--meta-gap); font-size: var(--meta-size); }
+
+/* Navigation basse : un peu plus haute, filet léger */
+.tabbar { padding-block: var(--space-2h) var(--space-3); border-top: var(--tabbar-rule); }
+.tab { min-height: 56px; }
+
+/* ==========================================================================
+   MODE TÉLÉPHONE SEUL (body.solo)
+   Plus de cadre de téléphone : l'appli occupe toute la hauteur de l'écran.
+   Sur ordinateur elle reste une colonne centrée de 480 px maximum (pas de
+   mise en page bureau). Le comparateur Avant / Après devient une petite
+   pastille en haut à gauche, visible dès 700 px de large (en dessous :
+   ?version=avant dans l'adresse).
+   ========================================================================== */
+html body.solo { display: block; min-height: 100dvh; background: var(--color-bg); }
+body.solo .phone {
+  width: 100%;
+  max-width: 480px;
+  height: 100dvh;
+  margin-inline: auto;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+body.solo .app { width: 100%; height: 100%; border-radius: 0; }
+
+@media (min-width: 481px) {
+  body.solo .phone { border-inline: 1px solid var(--color-hairline); }
+}
+
+body.solo .comparateur { display: none; }
+@media (min-width: 700px) {
+  body.solo .comparateur {
+    display: block;
+    left: 24px;
+    top: 24px;
     transform: none;
+    width: auto;
+    padding: var(--space-1);
   }
+  body.solo .comparateur__titre,
+  body.solo .comparateur__aide { display: none; }
+  body.solo .comparateur__btn { min-width: 72px; }
 }
 
-.carte {
-  animation: apparaitre 0.25s ease-out;
+/* ==========================================================================
+   AUDIT PREMIUM — confirmations, états vides, texte pour lecteurs d'écran
+   ========================================================================== */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
 
-/* 3. Le message « Aucune actualité ne correspond… » apparaît en fondu : « la recherche a répondu, même sans résultat » */
-.aucun-resultat {
-  animation: apparaitre 0.25s ease-out;
+/* Toast : bandeau discret en haut de l'écran, avec « Annuler » si utile */
+.toast {
+  position: absolute; z-index: 60; top: 14px; left: 16px; right: 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+  padding: var(--space-2h) var(--space-3);
+  background: var(--color-text); color: var(--color-bg);
+  border-radius: var(--radius-card); font-size: var(--text-sm); line-height: 1.4;
+  box-shadow: 0 10px 28px -12px rgba(27, 31, 39, .5);
+}
+.toast__action {
+  flex: none; min-height: 36px; padding: 0 var(--space-2h);
+  border-radius: var(--radius-control);
+  font-size: var(--text-sm); font-weight: 600; color: var(--color-bg);
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.toast__action:hover { background: rgba(255, 255, 255, .14); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(-14px); } }
+@keyframes toast-out { to { opacity: 0; transform: translateY(-10px); } }
+.toast--in { animation: toast-in 380ms var(--ease-out) both; }
+.toast--out { animation: toast-out 220ms var(--ease-in) forwards; }
+
+/* États vides : un bouton pour repartir */
+.empty .btn { width: auto; margin: var(--space-4) auto 0; padding-inline: var(--space-4); }   /* centré sous le texte */
+
+/* ==========================================================================
+   ÉCRAN SUR LA PAGE : sur ordinateur, la page autour de l'appli est grise
+   et l'appli (blanche) ressort comme un écran, avec une ombre douce.
+   ========================================================================== */
+:root { --page-bg: #e9ebee; --screen-shadow: 0 0 0 1px rgba(27, 31, 39, .08), 0 24px 70px -20px rgba(27, 31, 39, .35); }
+[data-version="avant"] { --page-bg: #dedbd3; }
+[data-theme="dark"] { --page-bg: #05070b; --screen-shadow: 0 0 0 1px rgba(255, 255, 255, .08), 0 24px 70px -20px rgba(0, 0, 0, .8); }
+
+@media (min-width: 481px) {
+  html body.solo { background: var(--page-bg); }
+  body.solo .phone {
+    border-inline: 0;
+    box-shadow: var(--screen-shadow);
+    background: var(--color-bg);
+  }
+  /* Le comparateur reste lisible sur le fond gris */
+  body.solo .comparateur { background: var(--color-surface); border-color: transparent; box-shadow: 0 6px 20px -10px rgba(27, 31, 39, .35); }
 }
 
-/* Moins de mouvement demandé : tout change d'un coup. Ce bloc reste en dernier. */
+/* Écran de téléphone : sur ordinateur, l'appli est un « écran » aux coins arrondis,
+   posé au centre de la page grise (pas de boîtier). Sur vrai téléphone : plein écran. */
+@media (min-width: 481px) {
+  body.solo .phone {
+    width: 100%;
+    max-width: 375px;
+    height: min(calc(100dvh - 130px), 760px);
+    margin: 12px auto 24px;
+    border-radius: 44px;
+    overflow: hidden;
+  }
+  body.solo .app { border-radius: 44px; }
+}
+
+/* ==========================================================================
+   CARTES COMME LE WIREFRAME (après) : compactes, contour fin, coins arrondis.
+   Gauche : pastille + ticker · Centre : titre, résumé, rubrique · Droite : variation.
+   La version « Avant » garde l'ancienne mise en page (liste à filets).
+   ========================================================================== */
+:root {
+  --card-radius: 28px;
+  --card-border: 1px solid var(--color-border);
+  --card-pad-x: 18px;
+  --card-pad-y: 16px;
+  --card-col: 56px;
+  --card-gap: 14px;
+  --side-gap: 6px;
+  --ticker-gap: 0px;
+  --title-gap: 6px;
+  --meta-gap: 10px;
+  --teaser-size: var(--text-sm);
+  --teaser-lh: 1.5;
+  --meta-size: .6875rem;
+  --feed-gap: 12px;
+  --feed-rule: 0 solid transparent;
+}
+
+[data-version="avant"] {
+  --card-radius: 0px;
+  --card-border: 0 solid transparent;
+  --card-pad-x: 0px;
+  --card-pad-y: 16px;
+  --card-col: 68px;
+  --card-gap: 12px;
+  --side-gap: 8px;
+  --ticker-gap: -2px;
+  --title-gap: 8px;
+  --meta-gap: 8px;
+  --teaser-size: var(--text-sm);
+  --teaser-lh: 1.45;
+  --meta-size: var(--text-xs);
+  --feed-gap: 0px;
+  --feed-rule: 1px solid var(--color-hairline);
+}
+
+.feed { display: grid; gap: var(--feed-gap); }
+.feed > li { border-bottom: var(--feed-rule); }
+
+.card {
+  grid-template-columns: var(--card-col) minmax(0, 1fr) auto;
+  column-gap: var(--card-gap);
+  padding: var(--card-pad-y) var(--card-pad-x);
+  border: var(--card-border);
+  border-radius: var(--card-radius);
+  align-items: center;
+}
+.notif .card { padding-left: var(--card-pad-x); }
+html[data-version="apres"] .notif--unread .card { border-color: var(--color-primary); }
+
+/* Gauche : pastille et ticker */
+.card__side { align-self: center; gap: var(--side-gap); }
+
+/* Droite : variation en haut à droite */
+.card__delta { align-self: start; justify-self: end; }
+.card__delta .delta { font-size: var(--text-xs); }
+
+/* Centre : titre, résumé, puis « rubrique · fiabilité · heure » sur une seule ligne */
+.card__body { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; min-width: 0; }
+.card__body > .card__title { order: 1; flex: 0 0 100%; margin: 0 0 var(--title-gap); line-height: 1.25; }
+.card__body > .card__teaser { order: 2; flex: 0 0 100%; }
+.card__body > .kicker { order: 3; margin-top: var(--meta-gap); }
+.card__body > .kicker::after { content: " ·"; }
+.card__body > .card__meta { order: 4; margin-top: var(--meta-gap); }
+.card__body > .notif__flag { order: 0; flex: 0 0 100%; margin-bottom: 6px; }
+
+/* Version « Avant » : variation au-dessus de la pastille, texte en bloc */
+[data-version="avant"] .card { grid-template-columns: var(--card-col) minmax(0, 1fr); align-items: start; }
+[data-version="avant"] .card__delta { grid-column: 1; grid-row: 1; justify-self: center; }
+[data-version="avant"] .card__side { grid-column: 1; grid-row: 2; align-self: start; }
+[data-version="avant"] .card__body { grid-column: 2; grid-row: 1 / span 2; display: block; }
+[data-version="avant"] .card__body > .card__title { margin: var(--kicker-gap) 0 var(--title-gap); }
+[data-version="avant"] .card__body > .kicker::after { content: none; }
+[data-version="avant"] .card__body > .card__meta { display: block; }
+[data-version="avant"] .card__body > .card__teaser { display: block; }
+
+/* Cartes plus compactes : la variation se pose en haut à droite, au-dessus du texte,
+   donc le résumé et la ligne du bas profitent de toute la largeur de la carte. */
+:root { --gutter: 22px; --delta-room: 72px; }
+[data-version="avant"] { --gutter: 20px; }
+
+.card { grid-template-columns: var(--card-col) minmax(0, 1fr); }
+.card { position: relative; }                      /* ancre de la variation en haut à droite */
+.card__delta { position: absolute; top: var(--card-pad-y); right: var(--card-pad-x); }
+.card__body > .card__title { padding-right: var(--delta-room); }
+.card__body > .notif__flag { padding-right: var(--delta-room); }
+
+[data-version="avant"] .card__delta { position: static; }
+[data-version="avant"] .card__body > .card__title,
+[data-version="avant"] .card__body > .notif__flag { padding-right: 0; }
+
+/* Cartes : variation au-dessus du ticker (colonne de gauche), titre sur UNE ligne.
+   Le texte du centre occupe toute la largeur restante. */
+:root {
+  --delta-room: 0px;
+  --card-col: 52px;
+  --card-title-size: 1rem;          /* 16 px : 38 caractères tiennent sur une ligne */
+  --card-title-wrap: nowrap;
+}
+[data-version="avant"] {
+  --card-col: 68px;
+  --card-title-size: 1.25rem;
+  --card-title-wrap: normal;
+}
+
+.card {
+  grid-template-columns: var(--card-col) minmax(0, 1fr);
+  row-gap: var(--side-gap);
+  align-content: center;
+  align-items: center;
+}
+.card__delta { position: static; grid-column: 1; grid-row: 1; justify-self: center; align-self: end; }
+.card__side  { grid-column: 1; grid-row: 2; align-self: start; }
+.card__body  { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+
+.card__body > .card__title {
+  padding-right: 0;
+  padding-bottom: 2px;                       /* laisse la place au soulignement du survol */
+  font-size: var(--card-title-size);
+  white-space: var(--card-title-wrap);
+  overflow: hidden;
+  text-overflow: ellipsis;                    /* sécurité sur écran très étroit */
+}
+.card__body > .notif__flag { padding-right: 0; }
+
+/* Le titre s'adapte à la largeur disponible pour que 38 caractères tiennent toujours
+   sur une ligne (container query : l'unité cqi = 1 % de la largeur du bloc de texte). */
+:root { --card-title-size: clamp(.8rem, 5.8cqi, 1.0625rem); }
+[data-version="avant"] { --card-title-size: 1.25rem; }
+.card__body { container-type: inline-size; }
+
+/* Réglage final : 38 caractères sur une ligne, titre un peu plus petit */
+:root { --card-title-size: clamp(.78rem, 5.2cqi, 1rem); --card-col: 50px; --card-gap: 12px; --card-pad-x: 16px; }
+[data-version="avant"] { --card-title-size: 1.25rem; --card-col: 68px; --card-gap: 12px; --card-pad-x: 0px; }
+
+/* Logo = bouton « retour à l'accueil » */
+.brand { min-width: 44px; min-height: 44px; align-items: center; border-radius: var(--radius-control); cursor: pointer; transition: transform 160ms var(--ease-out), opacity 160ms ease; }
+.brand:hover { opacity: .75; }
+.brand:active { transform: scale(.94); }
+
+/* ==========================================================================
+   HIÉRARCHIE D'ESPACEMENT ET DE TAILLE (cartes + page)
+   Règle : dans un même groupe (titre + résumé) c'est serré ; entre deux groupes
+   (résumé → ligne d'infos) c'est ouvert ; entre deux sections c'est très ouvert.
+     Titre      16 px serif, sombre            → résumé : 4 px
+     Résumé     13 px, gris moyen              → ligne d'infos : 14 px
+     Infos      10 px, gris clair (SMI · fiabilité · heure)
+   ========================================================================== */
+:root {
+  --color-text-subtle: #6b7280;      /* 4,8:1 sur blanc : plus discret, toujours lisible */
+  --meta-size: .625rem;              /* 10 px */
+  --ticker-size: .625rem;
+  --title-gap: 4px;                  /* titre → résumé (même groupe) */
+  --meta-gap: 14px;                  /* résumé → infos (autre groupe) */
+  --side-gap: 8px;                   /* variation → pastille */
+  --ticker-gap: 4px;                 /* pastille → ticker */
+
+  --top-gap: 28px;                   /* en-tête → titre de page */
+  --date-gap: 6px;                   /* titre → date (même groupe) */
+  --filters-gap: 24px;               /* date → filtres (autre groupe) */
+  --list-gap: 20px;                  /* filtres → cartes */
+  --feed-gap: 14px;                  /* carte → carte */
+}
+/* Version Avant : le texte discret passe à 4,5:1 minimum, même sur fond crème foncé */
+[data-version="avant"] { --color-text-subtle: var(--color-text-muted); }
+[data-theme="dark"] { --color-text-subtle: #9aa3b2; }
+
+[data-version="avant"] {
+  --color-text-subtle: var(--color-text-muted);
+  --meta-size: var(--text-xs);
+  --ticker-size: var(--text-xs);
+  --title-gap: 8px;
+  --meta-gap: 8px;
+  --side-gap: 8px;
+  --ticker-gap: -2px;
+  --top-gap: 8px;
+  --date-gap: 2px;
+  --filters-gap: 12px;
+  --list-gap: 4px;
+  --feed-gap: 0px;
+}
+
+.card__body > .kicker,
+.card__body > .card__meta { font-size: var(--meta-size); color: var(--color-text-subtle); }
+.card__body > .card__meta b { color: var(--color-text-muted); }
+.card__ticker { font-size: var(--ticker-size); }
+.dateline { color: var(--color-text-subtle); }
+
+/* ==========================================================================
+   INFOS DE LA CARTE EN HAUT À DROITE (choix retenu)
+   Ligne « TECH · 90 % fiabilité · 5 h » alignée à droite, détachée du titre
+   par un vrai espace (--info-gap) et remontée vers le bord haut de la carte.
+   La version « Avant » garde les infos en bas.
+   ========================================================================== */
+:root { --info-gap: 16px; }
+
+html[data-version="apres"] .card__body { justify-content: flex-end; }
+html[data-version="apres"] .card__body > .kicker { order: -2; margin: 0 0 var(--info-gap); }
+html[data-version="apres"] .card__body > .card__meta { order: -1; margin: 0 0 var(--info-gap); }
+html[data-version="apres"] .card { padding-top: calc(var(--card-pad-y) - 4px); }
+
+/* ==========================================================================
+   LOGOS DES ACTIONS dans la pastille ronde
+   ========================================================================== */
+.monogram { position: relative; overflow: hidden; }
+.monogram__logo { display: none; position: absolute; inset: 22%; width: 56%; height: 56%; object-fit: contain; }
+.monogram.has-logo .monogram__logo { display: block; }
+.monogram.has-logo .monogram__lettres { visibility: hidden; }
+
+/* Pastille foncée (version « Après ») : le logo passe en blanc sur fond accent, pour le contraste.
+   Thème sombre : fond clair et logo foncé. Les lettres de secours suivent la même couleur. */
+html[data-version="apres"] .monogram {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+html[data-version="apres"] .monogram__logo { inset: 14%; width: 72%; height: 72%; filter: brightness(0) invert(1); }
+html[data-version="apres"][data-theme="dark"] .monogram__logo { filter: brightness(0); }
+
+/* ==========================================================================
+   CHARGEMENT DE data.json : cartes « squelettes » avec un balayage lumineux
+   ========================================================================== */
+.card--squelette { pointer-events: none; }
+.card--squelette:hover { background: none; }
+.squelette {
+  display: block; position: relative; overflow: hidden;
+  background: var(--color-hairline); border-radius: var(--space-1);
+}
+.squelette--rond { width: 48px; height: 48px; border-radius: 50%; }
+.squelette--ligne { height: 12px; margin-bottom: var(--space-2h); }
+.squelette--courte { width: 60%; }
+.squelette::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, var(--color-bg), transparent);
+  transform: translateX(-100%);
+  animation: squelette-balayage 1.4s var(--ease-in-out) infinite;
+}
+@keyframes squelette-balayage { to { transform: translateX(100%); } }
+
+/* ==========================================================================
+   FIL ÉDITORIAL (version Après)
+   1. À la une · 2. Fil découpé : Aujourd'hui, Hier, Cette semaine (typo et couleurs : bloc « Une seule voix »)
+   ========================================================================== */
+/* Rayons selon la taille du composant (inspiré de Uber Base) :
+   16 px grand conteneur · 12 px carte · 8 px élément imbriqué · 4 px étiquette */
+:root { --radius-container: 16px; --radius-nested: 8px; --radius-tag: 4px; }
+
+/* 1. À la une : les actualités les plus importantes, en grand, sur l'accent */
+.une {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2h); width: 100%; text-align: left;
+  margin-bottom: var(--space-4); padding: var(--space-4);
+  background: var(--color-primary); color: var(--color-on-primary);
+  border-radius: var(--radius-container);
+  transition: background var(--t-fast);
+}
+.une:hover { background: var(--color-primary-hover); }
+/* Entrée : glissement + fondu (décélération 500 ms, opacité linéaire 200 ms) */
+@keyframes une-entree { from { transform: translateY(16px); } }
+@keyframes une-fondu { from { opacity: 0; } }
+.view--enter .une { animation: une-entree 500ms var(--ease-out) both, une-fondu 200ms linear both; }
+.une__haut { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-2); }
+.une .kicker, .une .card__meta { color: inherit; opacity: .8; margin: 0; }
+.une__titre { font-family: var(--font-serif); font-size: 1.6rem; line-height: 1.12; font-weight: 600; margin: 0; }
+.une__fait { font-size: var(--text-sm); line-height: 1.5; opacity: .9; }
+.une__chiffres {
+  display: flex; justify-content: space-between; align-items: center; gap: var(--space-2);
+  padding-top: var(--space-2h); border-top: 1px solid rgba(255, 255, 255, .22);
+}
+.une__societe { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-xs); min-width: 0; }
+.une__societe b { display: block; letter-spacing: .1em; }
+.une__societe > span:last-child { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.une__societe .monogram { flex: none; width: 40px; height: 40px; background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .4); }
+.une__cours { display: flex; align-items: center; gap: var(--space-2); }
+.une .delta { color: inherit; font-size: var(--text-lg); font-weight: 600; }
+.une .delta svg { fill: currentColor; }
+
+/* 3. Fil découpé dans le temps — intertitres en casse de phrase (« Aujourd'hui ») */
+.periode + .periode { margin-top: var(--space-4); }
+.periode__titre {
+  display: flex; align-items: center; gap: var(--space-2);
+  margin: 0 0 var(--space-2h);
+  font-family: var(--font-serif); font-size: var(--text-lg); font-weight: 600;
+  color: var(--color-text);
+}
+.periode__titre::after { content: ""; flex: 1; height: 1px; background: var(--color-hairline); }
+.periode__titre span { font-family: var(--font-sans); font-size: var(--text-xs); font-weight: 500; color: var(--color-text-muted); }
+
+/* Brèves : une ligne par actualité plus ancienne */
+.breves { border-top: 1px solid var(--color-hairline); }
+.breve {
+  display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: var(--space-2);
+  width: 100%; min-height: 48px; padding: var(--space-2) var(--space-1);
+  text-align: left; border-bottom: 1px solid var(--color-hairline);
+  transition: background var(--t-fast);
+}
+.breve:hover { background: var(--color-surface-alt); }
+.breve__ticker { font-size: var(--text-xs); font-weight: 600; letter-spacing: .1em; color: var(--color-text-muted); }
+.breve__titre { font-family: var(--font-serif); font-size: var(--text-md); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ==========================================================================
+   UNE SEULE VOIX (version Après, décembre 2026)
+   Police du système, cinq tailles (13 · 15 · 17 · 22 · 28), deux graisses, casse de phrase.
+   La hiérarchie vient de l'espace et de la taille, pas du décor (pas de filets ni de cadres).
+   Le bleu ne sert qu'à ce qui se clique ; seule la baisse a une couleur (rouge).
+   ========================================================================== */
+html[data-version="apres"] {
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: var(--font-sans);
+  --text-xs: 13px; --text-sm: 13px; --text-md: 15px; --text-lg: 17px; --text-xl: 22px; --text-2xl: 28px;
+  --color-text: #111418;
+  --color-text-muted: #545b66;      /* 6,9:1 sur blanc */
+  --color-text-subtle: #545b66;
+  --color-up: var(--color-text);    /* la hausse se lit à la flèche et au signe, sans couleur */
+}
+html[data-version="apres"][data-theme="dark"] {
+  --color-text: #f3f4f6; --color-text-muted: #b6bdc9; --color-text-subtle: #b6bdc9;
+}
+
+/* Typographie : une famille, pas de capitales espacées, pas d'italique */
+html[data-version="apres"] body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+html[data-version="apres"] :is(.kicker, .card__ticker, .detail__ticker, .tab, .filter, .btn, .sheet__cancel, .dateline, .trust,
+  .result-count, .breve__ticker, .group__label, .notif__flag, .steps__n) {
+  text-transform: none; letter-spacing: 0;
+}
+html[data-version="apres"] :is(h1, h2, h3, .section-title, .card__title, .une__titre, .detail__title, .sheet__title, .onb__title,
+  .empty__title, .periode__titre, .analysis h3, .broker__name) {
+  font-family: var(--font-sans); font-weight: 600; font-style: normal; letter-spacing: -0.01em; text-wrap: balance;
+}
+html[data-version="apres"] :is(.section-title, .onb__title) { font-size: var(--text-2xl); line-height: 1.15; }
+html[data-version="apres"] :is(.une__titre, .detail__title, .sheet__title, .empty__title) { font-size: var(--text-xl); line-height: 1.2; }
+html[data-version="apres"] :is(.card__title, .periode__titre, .analysis h3, .broker__name) { font-size: var(--text-lg); line-height: 1.3; }
+html[data-version="apres"] :is(.card__teaser, .une__fait, .brief__row p, .analysis p, .sheet__lead, .empty p, .detail__stand, .breve__titre) {
+  font-family: var(--font-sans); font-size: var(--text-md); font-style: normal; line-height: 1.5; text-wrap: pretty;
+}
+html[data-version="apres"] :is(.kicker, .card__meta, .dateline, .card__ticker, .detail__ticker, .trust, .breve__ticker, .tab, .source) {
+  font-size: var(--text-xs); font-weight: 400; color: var(--color-text-muted);
+}
+html[data-version="apres"] :is(.card__meta b, .trust b) { font-weight: 600; color: var(--color-text); }
+html[data-version="apres"] .filter { font-size: var(--text-md); font-weight: 400; }
+html[data-version="apres"] .filter[aria-pressed="true"] { font-weight: 600; }
+html[data-version="apres"] :is(.card__meta, .breve, .trust, .delta, .card__ticker) { font-variant-numeric: tabular-nums; }
+html[data-version="apres"] .delta { font-size: var(--text-sm); font-weight: 600; }
+
+/* Cartes : plus de cadre ; l'espace sépare, le titre souligné au survol dit « ceci s'ouvre » */
+html[data-version="apres"] .feed { gap: var(--space-2); }
+html[data-version="apres"] .feed > li { border: 0; }
+html[data-version="apres"] .card { border: 0; border-radius: 0; background: transparent; box-shadow: none; padding-inline: 0; }
+html[data-version="apres"] :is(.card, .breve, .une):hover { background: none; }
+html[data-version="apres"] :is(.card:hover .card__title, .breve:hover .breve__titre, .une:hover .une__titre) {
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px;
+}
+
+/* Logos : les vrais, en couleurs d'origine ; sans logo, pas de pastille à initiales */
+html[data-version="apres"] .monogram { width: 32px; height: 32px; background: none; border: 0; }
+html[data-version="apres"] .monogram:not(.has-logo) { display: none; }
+html[data-version="apres"] .monogram__logo { inset: 0; width: 100%; height: 100%; filter: brightness(0); opacity: .85; }   /* logos en noir : nets et sans couleur concurrente */
+html[data-version="apres"][data-theme="dark"] .monogram__logo { filter: brightness(0) invert(1); }
+
+/* À la une : la première actualité, plus grande, sur fond blanc comme le reste */
+html[data-version="apres"] .une { background: none; color: var(--color-text); padding: 0; border-radius: 0; margin-bottom: var(--space-5); }
+html[data-version="apres"] :is(.une .kicker, .une .card__meta) { opacity: 1; color: var(--color-text-muted); }
+html[data-version="apres"] .une__chiffres { border-top: 0; padding-top: 0; }
+html[data-version="apres"] .une__societe .monogram { background: none; border: 0; }
+html[data-version="apres"] .une .delta { font-size: var(--text-lg); }
+html[data-version="apres"] .une .delta--up { color: var(--color-up); }
+html[data-version="apres"] .une .delta--down { color: var(--color-down); }
+
+/* Décor retiré : filets, traits au-dessus des titres, séparation par bordure */
+html[data-version="apres"] :is(.empty .rule, .onb__rule) { display: none; }
+html[data-version="apres"] .periode__titre::after { display: none; }
+html[data-version="apres"] .periode + .periode { margin-top: var(--space-5); }
+html[data-version="apres"] :is(.breves, .breve) { border: 0; }
+html[data-version="apres"] .breve { padding-inline: 0; }
+html[data-version="apres"] .detail__quote { border-left: 0; }
+html[data-version="apres"] .brief { border-top: 1px solid var(--color-hairline); }   /* plus de trait noir épais */
+
+/* ==========================================================================
+   CARTE EN UNE COLONNE + COULEUR UTILE (version Après)
+   Tout part du même bord gauche que « L'essentiel du jour ».
+   Bleu : catégorie, filtre actif, onglet actif. Pastilles teintées pour la variation
+   (bleu pâle = hausse, rose pâle = baisse), toujours avec flèche et signe.
+   ========================================================================== */
+html[data-version="apres"] {
+  --color-une-bg: #f2f5f9;
+  --color-up-bg: #e9eff7;
+  --color-down-bg: #fbeceb;
+  --color-down-text: #8f1d17;       /* 8:1 sur le rose pâle */
+  --color-flat-bg: #f1f2f4;
+}
+html[data-version="apres"][data-theme="dark"] {
+  --color-une-bg: #172030;
+  --color-up-bg: rgba(156, 194, 240, .16);
+  --color-down-bg: rgba(242, 162, 154, .16);
+  --color-down-text: #f2a29a;
+  --color-flat-bg: rgba(255, 255, 255, .08);
+}
+
+html[data-version="apres"] .card.carte-fil {
+  display: flex; flex-direction: column; align-items: stretch; gap: var(--space-1);
+  padding: var(--space-3) 0; text-align: left;
+}
+html[data-version="apres"] .carte-fil .card__title { margin: 2px 0 0; }
+html[data-version="apres"] .carte-fil__haut { font-size: var(--text-xs); color: var(--color-text-muted); }
+html[data-version="apres"] .carte-fil__cat { color: var(--color-primary); font-weight: 600; }
+html[data-version="apres"] .carte-fil__bas {
+  display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-1);
+  font-size: var(--text-xs); color: var(--color-text-muted); font-variant-numeric: tabular-nums;
+}
+html[data-version="apres"] .carte-fil__action { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--color-text); }
+html[data-version="apres"] .carte-fil__action .monogram { width: 20px; height: 20px; }
+html[data-version="apres"] .carte-fil__bas .delta { margin-left: auto; }
+
+/* Variation en pastille teintée, partout dans la version Après */
+html[data-version="apres"] .delta { padding: 2px 8px; border-radius: var(--radius-tag, 4px); }
+html[data-version="apres"] .delta--up { background: var(--color-up-bg); color: var(--color-text); }
+html[data-version="apres"] .delta--down { background: var(--color-down-bg); color: var(--color-down-text); }
+html[data-version="apres"] .delta--flat { background: var(--color-flat-bg); color: var(--color-text-muted); }
+html[data-version="apres"] .une .delta--up { color: var(--color-text); }
+html[data-version="apres"] .une .delta--down { color: var(--color-down-text); }
+
+/* À la une : détachée par un fond bleu très pâle, pas par un bloc foncé */
+html[data-version="apres"] .une { background: var(--color-une-bg); padding: var(--space-4); border-radius: var(--radius-card); }
+html[data-version="apres"] .une .kicker { color: var(--color-primary); font-weight: 600; }
+
+/* Ce qui est actif est bleu */
+html[data-version="apres"] .filter[aria-pressed="true"] { color: var(--color-primary); }
+html[data-version="apres"] .tab[aria-current="page"] { color: var(--color-primary); font-weight: 600; }
+
 @media (prefers-reduced-motion: reduce) {
-  button {
-    transition: none;
-  }
+  .theme-fade, .theme-fade * { transition: none !important; }
+  .tab-indicator { transition: none; }
+}
 
-  .carte {
-    animation: none;
-  }
+/* ==========================================================================
+   LE CHIFFRE EN VEDETTE (inspiré de Finary, version Sentia sans vert)
+   Variation en gros, logos en couleur, À la une sur bleu nuit, mini-courbe.
+   ========================================================================== */
+html[data-version="apres"] { --color-nuit: #0f1b2d; --color-nuit-texte: #e8eef7; --color-nuit-doux: #9fb0c8; }
 
-  .aucun-resultat {
-    animation: none;
+/* Logos en couleur, sur une pastille blanche ronde */
+html[data-version="apres"] .monogram.has-logo { background: #fff; border: 1px solid rgba(0,0,0,.08); border-radius: 50%; }
+html[data-version="apres"] .monogram__logo,
+html[data-version="apres"][data-theme="dark"] .monogram__logo { inset: 18%; width: 64%; height: 64%; filter: none; opacity: 1; }
+
+/* Tête de carte : logo, ticker, courbe, chiffre */
+html[data-version="apres"] .carte-fil__tete { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-1); }
+html[data-version="apres"] .carte-fil__tete .monogram { width: 40px; height: 40px; flex: none; }
+html[data-version="apres"] .carte-fil__qui { display: flex; flex-direction: column; min-width: 0; font-size: var(--text-xs); color: var(--color-text-muted); }
+html[data-version="apres"] .carte-fil__qui b { font-size: 15px; color: var(--color-text); }
+html[data-version="apres"] .carte-fil__chiffre { margin-left: auto; }
+html[data-version="apres"] .carte-fil__chiffre .delta,
+html[data-version="apres"] .une__cours .delta { font-size: 22px; font-weight: 500; padding: 4px 10px; border-radius: 8px; font-variant-numeric: tabular-nums; }
+html[data-version="apres"] .delta svg { width: .55em; height: .55em; }
+html[data-version="apres"] .carte-fil__bas { font-size: var(--text-xs); color: var(--color-text-muted); }
+
+/* Mini-courbe */
+.courbe { width: 64px; height: 24px; flex: none; fill: none; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+html[data-version="apres"] .carte-fil__tete .courbe { margin-left: auto; }
+html[data-version="apres"] .carte-fil__tete .courbe + .carte-fil__chiffre { margin-left: 0; }
+.courbe--up { stroke: var(--color-primary); }
+.courbe--down { stroke: var(--color-down-text, #b3261e); }
+.courbe--flat { stroke: var(--color-text-muted); }
+
+/* À la une sur bleu nuit, en clair comme en sombre */
+html[data-version="apres"] .une { background: var(--color-nuit); color: var(--color-nuit-texte); }
+html[data-version="apres"] .une .kicker { color: #9cc2f0; }
+html[data-version="apres"] .une .card__meta,
+html[data-version="apres"] .une__fait,
+html[data-version="apres"] .une__societe span { color: var(--color-nuit-doux); }
+html[data-version="apres"] .une__titre,
+html[data-version="apres"] .une__societe b { color: var(--color-nuit-texte); }
+html[data-version="apres"] .une__cours { display: flex; align-items: center; gap: var(--space-2); }
+html[data-version="apres"] .une .delta--up { background: rgba(156,194,240,.18); color: #cfe0f7; }
+html[data-version="apres"] .une .delta--down { background: rgba(242,162,154,.18); color: #f6bdb6; }
+html[data-version="apres"] .une .courbe--up { stroke: #9cc2f0; }
+html[data-version="apres"] .une .courbe--down { stroke: #f2a29a; }
+html[data-version="apres"][data-theme="dark"] .une { background: #16243a; }
+
+/* Titre d'écran plus franc */
+html[data-version="apres"] .page-title, html[data-version="apres"] h1 { font-size: 28px; }
+
+/* Hiérarchie resserrée : titre > chiffre > résumé > méta. Une seule chose forte par carte. */
+html[data-version="apres"] .carte-fil .card__title { font-size: 17px; font-weight: 600; line-height: 1.3; margin: var(--space-1) 0 0; }
+html[data-version="apres"] .carte-fil .card__teaser { font-size: 14px; line-height: 1.45; }
+html[data-version="apres"] .carte-fil__tete .monogram { width: 32px; height: 32px; }
+html[data-version="apres"] .carte-fil__qui { font-size: 12px; }
+html[data-version="apres"] .carte-fil__qui b { font-size: 13px; font-weight: 600; }
+html[data-version="apres"] .carte-fil__chiffre .delta { font-size: 15px; font-weight: 600; padding: 3px 8px; border-radius: 6px; }
+html[data-version="apres"] .une__cours .delta { font-size: 20px; }
+html[data-version="apres"] .carte-fil__tete .courbe { width: 52px; height: 20px; opacity: .8; }
+html[data-version="apres"] .carte-fil__bas { font-size: 12px; margin-top: 2px; }
+html[data-version="apres"] .carte-fil .notif__dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--color-primary); margin-right: 6px; vertical-align: middle; }
+
+/* Logos en sombre : jamais inversés. Ils gardent leurs couleurs d'origine sur leur pastille blanche,
+   comme le prévoit leur charte (un logo inversé à la main perd ses détails). */
+html[data-version="apres"][data-theme="dark"] .monogram.has-logo { background: #fff; border-color: transparent; }
+
+/* Logos en toutes lettres (Swiss Re, Richemont, Givaudan…) : une pastille ronde les écrase.
+   Pastille rectangulaire blanche aux coins doux, le logo entier y tient, couleurs d'origine. */
+html[data-version="apres"] .carte-fil__tete .monogram.has-logo,
+html[data-version="apres"] .une__societe .monogram.has-logo { width: 56px; height: 32px; border-radius: 8px; background: #fff; border: 1px solid rgba(0,0,0,.08); }
+html[data-version="apres"] .carte-fil__tete .monogram__logo,
+html[data-version="apres"] .une__societe .monogram__logo { inset: 4px 6px; width: calc(100% - 12px); height: calc(100% - 8px); object-fit: contain; }
+html[data-version="apres"] .une__societe .monogram.has-logo { width: 44px; }
+/* Survol de « À la une » : elle garde son bleu nuit (la règle « pas de fond au survol » l'effaçait) */
+html[data-version="apres"] .une:hover { background: var(--color-nuit); }
+html[data-version="apres"][data-theme="dark"] .une:hover { background: #16243a; }
+
+/* ==========================================================================
+   ZONES NETTES (réf. portefeuille : épuré, gros contraste, peu d'éléments)
+   1 zone sombre en tête avec UN gros chiffre ; puis des blocs gris de taille fixe.
+   ========================================================================== */
+html[data-version="apres"] { --bloc: #f1f2f4; }
+html[data-version="apres"][data-theme="dark"] { --bloc: #1b1d22; }
+
+/* À la une : la zone sombre, centrée, avec le chiffre en très grand */
+html[data-version="apres"] .une {
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--space-2);
+  padding: var(--space-4) var(--space-4) var(--space-5); border-radius: 28px;
+  background: linear-gradient(180deg, #1c2a40 0%, var(--color-nuit) 100%);
+}
+html[data-version="apres"] .une:hover { background: linear-gradient(180deg, #22324c 0%, var(--color-nuit) 100%); }
+html[data-version="apres"] .une__haut { align-self: stretch; display: flex; justify-content: space-between; }
+html[data-version="apres"] .une__societe { display: inline-flex; align-items: center; gap: 8px; margin-top: var(--space-2); font-size: 15px; }
+html[data-version="apres"] .une__societe b { font-weight: 600; }
+html[data-version="apres"] .une__grand .delta,
+html[data-version="apres"] .une__grand .delta--up,
+html[data-version="apres"] .une__grand .delta--down {
+  background: none; padding: 0; font-size: 56px; font-weight: 600; letter-spacing: -.02em; line-height: 1.05; color: #fff;
+}
+html[data-version="apres"] .une__grand .delta svg { width: .32em; height: .32em; margin-right: .12em; vertical-align: .18em; }
+html[data-version="apres"] .une__grand .delta--up svg { fill: #9cc2f0; }
+html[data-version="apres"] .une__grand .delta--down svg { fill: #f2a29a; }
+html[data-version="apres"] .une > .courbe { width: 100%; height: 48px; stroke-width: 2; opacity: 1; margin: var(--space-1) 0; }
+html[data-version="apres"] .une__titre { font-size: 20px; line-height: 1.25; font-weight: 600; margin: 0; max-width: 26ch; }
+
+/* Cartes : blocs gris, coins ronds, même hauteur de ligne de tête pour toutes */
+html[data-version="apres"] .feed { gap: 10px; }
+html[data-version="apres"] .card.carte-fil {
+  background: var(--bloc); border-radius: 18px; padding: 14px 16px 16px; gap: 10px;
+}
+html[data-version="apres"] .card.carte-fil:hover { background: var(--bloc); filter: brightness(.97); }
+html[data-version="apres"] .carte-fil__tete { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 12px; margin: 0; min-height: 44px; }
+html[data-version="apres"] .carte-fil__tete .monogram,
+html[data-version="apres"] .carte-fil__tete .monogram.has-logo { width: 44px; height: 44px; border-radius: 50%; }
+html[data-version="apres"] .carte-fil__tete .monogram:not(.has-logo) { display: block; visibility: hidden; }
+html[data-version="apres"] .carte-fil__tete .monogram__logo { inset: 7px; width: 30px; height: 30px; }
+html[data-version="apres"] .carte-fil__qui b { font-size: 15px; font-weight: 600; white-space: normal; }
+html[data-version="apres"] .carte-fil__qui span { font-size: 12px; }
+/* Le chiffre à droite, sans pastille : gros et net, comme un montant */
+html[data-version="apres"] .carte-fil__chiffre .delta { background: none; padding: 0; font-size: 17px; font-weight: 600; }
+html[data-version="apres"] .carte-fil__chiffre .delta--up { color: var(--color-text); }
+html[data-version="apres"] .carte-fil .card__title { font-size: 16px; font-weight: 500; margin: 0; padding-left: 56px; }
+html[data-version="apres"] .carte-fil .card__title { padding-left: 0; }
+html[data-version="apres"] .carte-fil__tete .monogram__logo { inset: 5px; width: 34px; height: 34px; }
+
+/* ==========================================================================
+   ARRIVÉE DIRECTE + NAVIGATION EN PILULE (version Après)
+   ========================================================================== */
+/* À la une arrive en premier : plus haute, chiffre encore plus grand */
+html[data-version="apres"] .une { margin-top: var(--space-2); padding: var(--space-4) var(--space-4) var(--space-6, 40px); gap: var(--space-3); min-height: 380px; justify-content: center; }
+html[data-version="apres"] .une__grand .delta,
+html[data-version="apres"] .une__grand .delta--up,
+html[data-version="apres"] .une__grand .delta--down { font-size: 68px; }
+html[data-version="apres"] .une > .courbe { height: 64px; }
+html[data-version="apres"] .une__titre { font-size: 22px; }
+html[data-version="apres"] .une + .filters { margin-top: var(--space-4); }
+
+/* Barre du bas : icônes seules, regroupées dans une pilule sombre au centre */
+html[data-version="apres"] .tabbar {
+  left: 50%; right: auto; bottom: 14px; transform: translateX(-50%);
+  width: auto; padding: 6px; border: 0; border-radius: 999px;
+  background: #15171c; box-shadow: 0 8px 24px rgba(0,0,0,.18);
+}
+html[data-version="apres"] .tabbar__tabs { display: flex; gap: 4px; }
+html[data-version="apres"] .tab-indicator { display: none; }
+html[data-version="apres"] .tab {
+  width: 52px; height: 44px; min-height: 0; padding: 0; border-radius: 999px;
+  display: grid; place-items: center; color: #8d929c;
+}
+html[data-version="apres"] .tab::before { display: none; }
+html[data-version="apres"] .tab[aria-current="page"] { background: #2b2f37; color: #fff; }
+html[data-version="apres"] .tab__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+html[data-version="apres"] .tab__badge { top: 4px; left: calc(50% + 6px); background: var(--color-primary); color: #fff; }
+html[data-version="apres"][data-theme="dark"] .tabbar { background: #2a2d34; }
+html[data-version="apres"][data-theme="dark"] .tab[aria-current="page"] { background: #3d414a; }
+/* Le fil ne passe plus sous une barre pleine largeur : marge pour la pilule */
+html[data-version="apres"] .results { padding-bottom: 96px; }
+
+/* Logo Sentia en sombre : pas d'inversion à la main (la silhouette blanche perd ses détails).
+   Il garde son dessin d'origine, posé sur une pastille claire. */
+
+/* ==========================================================================
+   CARROUSEL À LA UNE + BARRE DU HAUT DISCRÈTE (version Après)
+   ========================================================================== */
+.carrousel { margin-top: var(--space-1); }
+.carrousel__piste {
+  display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory;
+  scrollbar-width: none; overscroll-behavior-x: contain;
+}
+.carrousel__piste::-webkit-scrollbar { display: none; }
+.carrousel__page { flex: 0 0 100%; scroll-snap-align: start; display: flex; }
+.carrousel__page .une { flex: 1; margin-top: 0; }
+.carrousel__points { display: flex; justify-content: center; gap: 6px; margin-top: 12px; }
+.carrousel__points span { width: 6px; height: 6px; border-radius: 3px; background: var(--color-hairline, #d5d8de); transition: width 200ms ease, background 200ms ease; }
+.carrousel__points span.actif { width: 18px; background: var(--color-text); }
+html[data-version="apres"] .carrousel + .filters { margin-top: var(--space-3); }
+
+/* Le gros chiffre : le signe suffit, pas de triangle */
+html[data-version="apres"] .une__grand .delta svg { display: none; }
+
+/* Barre du haut : petite et discrète, le contenu passe devant */
+html[data-version="apres"] .masthead { padding-top: 10px; padding-bottom: 4px; border-bottom: 0; box-shadow: none; }
+html[data-version="apres"] .masthead__row { min-height: 36px; }
+html[data-version="apres"] .brand__mark { width: 26px; opacity: .75; }
+html[data-version="apres"] .masthead .icon-btn { width: 36px; height: 36px; color: var(--color-text-muted); }
+html[data-version="apres"] .masthead .icon-btn svg { width: 18px; height: 18px; }
+@media (prefers-reduced-motion: reduce) { .carrousel__piste { scroll-behavior: auto; } .carrousel__points span { transition: none; } }
+
+/* ==========================================================================
+   À LA UNE : UNE SEULE PILULE, COULEUR DE L'ENTREPRISE ; FILTRES EN PASTILLES
+   ========================================================================== */
+/* Le carrousel est la pilule : coins ronds et débordement coupés sur le conteneur,
+   les pages glissent à l'intérieur sans espace entre elles. Marge extérieure réduite. */
+html[data-version="apres"] .carrousel { margin-inline: calc(12px - var(--gutter)); }
+html[data-version="apres"] .carrousel__piste { gap: 0; border-radius: 28px; overflow-x: auto; overflow-y: hidden; }
+html[data-version="apres"] .carrousel__page .une { border-radius: 0; }
+/* Dégradé : couleur de l'entreprise en haut, assombrie, vers un fond presque noir en bas */
+html[data-version="apres"] .une,
+html[data-version="apres"] .une:hover {
+  background: linear-gradient(165deg, color-mix(in srgb, var(--marque, #1c2a40) 85%, #000) 0%, #0c0f14 78%);
+}
+html[data-version="apres"][data-theme="dark"] .une,
+html[data-version="apres"][data-theme="dark"] .une:hover {
+  background: linear-gradient(165deg, color-mix(in srgb, var(--marque, #1c2a40) 70%, #000) 0%, #0c0f14 78%);
+}
+html[data-version="apres"] .une .kicker { color: rgba(255,255,255,.8); }
+html[data-version="apres"] .une .card__meta { color: rgba(255,255,255,.6); }
+html[data-version="apres"] .une .courbe--up,
+html[data-version="apres"] .une .courbe--down,
+html[data-version="apres"] .une .courbe--flat { stroke: rgba(255,255,255,.85); }
+
+/* Filtres comme une barre de pastilles : plus grands, chacun entouré, l'actif rempli */
+html[data-version="apres"] .filters { gap: 8px; border-bottom: 0; padding-block: 2px; margin-bottom: var(--space-3); }
+html[data-version="apres"] .filter {
+  flex: none; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--color-border, #d5d8de);
+  font-size: 15px; font-weight: 500; color: var(--color-text); background: transparent;
+}
+html[data-version="apres"] .filter::after,
+html[data-version="apres"] .filter::before { display: none; }
+html[data-version="apres"] .filter[aria-pressed="true"] { background: var(--color-up-bg); border-color: transparent; color: var(--color-primary); font-weight: 600; }
+html[data-version="apres"] .carrousel__piste { clip-path: inset(0 round 28px); }
+html[data-version="apres"] .carrousel__page .une { margin: 0; }
+/* Pastilles de filtre : défilent jusqu'au bord de l'écran (on voit qu'il y en a d'autres) */
+html[data-version="apres"] .filters { margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); scroll-snap-type: x proximity; }
+html[data-version="apres"] .filter { scroll-snap-align: start; }
+
+/* ==========================================================================
+   MOINS DE BRUIT (version Après) : plus de petits titres ni de répétitions
+   - pas de rubriques en petit au-dessus des titres (catégorie, « Le fait », « Bienvenue »…)
+   - le chapeau n'est pas répété juste avant « Le fait »
+   - le ticker n'est pas redoublé à côté du nom de l'entreprise
+   ========================================================================== */
+html[data-version="apres"] .kicker,
+html[data-version="apres"] .group__label,
+html[data-version="apres"] .detail__ticker,
+html[data-version="apres"] .detail__stand,
+html[data-version="apres"] .onb__rule { display: none; }
+
+/* Paramètres : des lignes séparées par l'espace, sans rubrique ni gros trait noir */
+html[data-version="apres"] .group { margin-top: var(--space-3); }
+html[data-version="apres"] .group + .group { margin-top: var(--space-2); }
+
+/* Fiche : le fait et l'impact se lisent à la suite, sans colonne d'étiquettes */
+html[data-version="apres"] .brief__row { display: block; padding-block: var(--space-2); }
+html[data-version="apres"] .detail__head { align-items: flex-start; }
+html[data-version="apres"] .detail__quote { align-items: flex-start; }
+html[data-version="apres"] .une__societe span { color: rgba(255,255,255,.82); font-size: 14px; }
+
+/* ==========================================================================
+   SANS TRAITS (version Après) : c'est l'espacement qui sépare, pas les filets
+   - pastilles de filtre et filtres d'alerte : remplissage gris, plus de contour
+   - logos : pas de liseré
+   - fiche, paramètres : plus de lignes entre les blocs
+   ========================================================================== */
+html[data-version="apres"] .filter,
+html[data-version="apres"] .chip { border: 0; background: var(--bloc); }
+html[data-version="apres"] .filter[aria-pressed="true"] { background: var(--color-up-bg); }
+html[data-version="apres"] .monogram.has-logo,
+html[data-version="apres"] .carte-fil__tete .monogram.has-logo,
+html[data-version="apres"] .une__societe .monogram.has-logo { border: 0; }
+
+html[data-version="apres"] .sheet-full { border: 0; }
+html[data-version="apres"] .sheet-full__bar,
+html[data-version="apres"] .sheet-full__foot,
+html[data-version="apres"] .brief,
+html[data-version="apres"] .brief__row,
+html[data-version="apres"] .source { border: 0; }
+html[data-version="apres"] .brief { margin-top: var(--space-3); }
+html[data-version="apres"] .brief__row { padding-block: var(--space-1h, 6px); }
+html[data-version="apres"] .analysis { margin-top: var(--space-4); }
+html[data-version="apres"] .source { margin-top: var(--space-4); }
+
+html[data-version="apres"] .row { border: 0; padding-block: var(--space-2h, 14px); }
+html[data-version="apres"] .group { margin-top: var(--space-4); }
+html[data-version="apres"] .group + .group { margin-top: var(--space-1); }
+html[data-version="apres"] .splash__status p { text-transform: none; letter-spacing: 0; font-size: 14px; }
+
+/* Logo Sentia en sombre : un vrai négatif, pas une inversion.
+   Le blanc sur fond sombre paraît plus épais et bouche les détails ; on amincit le dessin
+   (trait de la couleur du fond, rogné à l'intérieur) pour retrouver le plumage et la clé. */
+
+/* Sans logo (Richemont, BNS) : pas de rond vide, le nom passe en tête de carte */
+html[data-version="apres"] .carte-fil__tete--sans { grid-template-columns: 1fr auto; }
+html[data-version="apres"] .carte-fil__tete .monogram:not(.has-logo) { display: none; }
+
+/* ==========================================================================
+   SOMBRE « TOUT BLEU » + LOGO CONTOURÉ + POINTS DU CARROUSEL DANS LA PILULE
+   ========================================================================== */
+/* Le fond est bleu nuit : les blocs aussi sont bleus (plus de gris par-dessus) */
+html[data-version="apres"][data-theme="dark"] {
+  --color-bg: #0b1628;
+  --color-surface: #11213a;
+  --bloc: #15284a;
+  --color-surface-alt: #15284a;
+  --color-hairline: #1f3556;
+}
+html[data-version="apres"][data-theme="dark"] .filter[aria-pressed="true"] { background: #2b4a7e; color: #e8f0fb; }
+html[data-version="apres"][data-theme="dark"] .tabbar { background: #15284a; }
+html[data-version="apres"][data-theme="dark"] .tab[aria-current="page"] { background: #2b4a7e; }
+html[data-version="apres"][data-theme="dark"] .tab { color: #8ea4c8; }
+html[data-version="apres"][data-theme="dark"] .tab[aria-current="page"] { color: #fff; }
+html[data-version="apres"][data-theme="dark"] .carte-fil:hover { filter: brightness(1.12); }
+html[data-version="apres"][data-theme="dark"] .une,
+html[data-version="apres"][data-theme="dark"] .une:hover {
+  background: linear-gradient(165deg, color-mix(in srgb, var(--marque, #1c2a40) 62%, #0b1628) 0%, #0b1628 80%);
+}
+
+/* Logo en sombre : le même dessin blanc, cerné d'un trait bleu à l'extérieur, et plus grand */
+html[data-theme="dark"] .brand__mark path { stroke: #2b4a7e; stroke-width: 10; stroke-linejoin: round; paint-order: stroke fill; }
+html[data-version="apres"] .brand__mark { width: 50px; opacity: 1; }
+html[data-version="apres"] .masthead__row { min-height: 52px; }
+
+/* Points du carrousel : dans la pilule, en bas, sur le fond coloré */
+.carrousel { position: relative; }
+html[data-version="apres"] .carrousel__points { position: absolute; left: 0; right: 0; bottom: 16px; margin: 0; pointer-events: none; }
+html[data-version="apres"] .carrousel__points span { background: rgba(255,255,255,.35); }
+html[data-version="apres"] .carrousel__points span.actif { background: #fff; }
+html[data-version="apres"] .une { padding-bottom: 52px; }
+html[data-version="apres"] .carrousel + .filters { margin-top: var(--space-3); }
+
+/* Cette semaine : un seul bloc gris, comme les cartes ; le titre, la variation, rien d'autre.
+   Le ticker est retiré (le titre nomme déjà l'entreprise). */
+html[data-version="apres"] .breves { background: var(--bloc); border-radius: 18px; padding: 6px 16px; }
+html[data-version="apres"] .breve { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; width: 100%; padding: 12px 0; text-align: left; }
+html[data-version="apres"] .breve__ticker { display: none; }
+html[data-version="apres"] .breve__titre { white-space: normal; overflow: visible; text-overflow: clip; font-size: 15px; line-height: 1.3; }
+html[data-version="apres"] .breve .delta { background: none; padding: 0; font-size: 15px; font-weight: 600; }
+html[data-version="apres"] .breve .delta--up { color: var(--color-text); }
+html[data-version="apres"] .breve:hover { background: none; }
+
+/* ==========================================================================
+   RÉFÉRENCE « PROFIL » : écran noir, grande carte gris clair en haut,
+   blocs gris foncé dessous, un seul bleu vif pour ce qui se clique.
+   Sans vert (règle du projet).
+   ========================================================================== */
+html[data-version="apres"][data-theme="dark"] {
+  --color-bg: #0a0a0b;
+  --color-surface: #141416;
+  --bloc: #1b1b1e;
+  --color-surface-alt: #1b1b1e;
+  --color-hairline: #26262a;
+  --color-primary: #6f86ff;
+  --color-text: #f4f4f5;
+  --color-text-muted: #a1a1aa;
+}
+html[data-version="apres"][data-theme="dark"] .filter[aria-pressed="true"] { background: #4257f0; color: #fff; }
+html[data-version="apres"][data-theme="dark"] .tabbar { background: #1b1b1e; }
+html[data-version="apres"][data-theme="dark"] .tab[aria-current="page"] { background: #2e2e33; color: #fff; }
+html[data-version="apres"][data-theme="dark"] .tab { color: #8b8b93; }
+html[data-version="apres"][data-theme="dark"] .tab__badge { background: #4257f0; color: #fff; }
+
+/* Carte du haut : gris clair, texte foncé, coins très ronds */
+html[data-version="apres"] .une,
+html[data-version="apres"] .une:hover,
+html[data-version="apres"][data-theme="dark"] .une,
+html[data-version="apres"][data-theme="dark"] .une:hover {
+  background: linear-gradient(180deg, #f6f6f7 0%, #dcdde0 100%);
+  color: #111114; border-radius: 32px;
+}
+html[data-version="apres"] .carrousel__piste { clip-path: inset(0 round 32px); border-radius: 32px; }
+html[data-version="apres"] .une__societe span,
+html[data-version="apres"] .une .card__meta { color: #54545c; }
+html[data-version="apres"] .une__titre { color: #111114; }
+html[data-version="apres"] .une__grand .delta,
+html[data-version="apres"] .une__grand .delta--up,
+html[data-version="apres"] .une__grand .delta--down { color: #111114; }
+html[data-version="apres"] .une > .courbe { opacity: 1; }
+html[data-version="apres"] .une .courbe--up,
+html[data-version="apres"] .une .courbe--down,
+html[data-version="apres"] .une .courbe--flat { stroke: color-mix(in srgb, var(--marque, #111) 85%, #000); }
+html[data-version="apres"] .carrousel__points span { background: rgba(17,17,20,.25); }
+html[data-version="apres"] .carrousel__points span.actif { background: #111114; }
+
+/* Logos libérés : plus de pastille ni de cadre, posés directement sur le bloc.
+   En sombre, un liseré blanc fin les détache du fond (comme pour le logo Sentia). */
+html[data-version="apres"] .monogram.has-logo,
+html[data-version="apres"] .carte-fil__tete .monogram.has-logo,
+html[data-version="apres"] .une__societe .monogram.has-logo { background: none; border: 0; border-radius: 0; overflow: visible; }
+html[data-version="apres"] .carte-fil__tete { grid-template-columns: 48px 1fr auto; }
+html[data-version="apres"] .carte-fil__tete .monogram.has-logo { width: 48px; height: 40px; }
+html[data-version="apres"] .carte-fil__tete .monogram__logo { inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: left center; }
+html[data-version="apres"] .une__societe .monogram.has-logo { width: 56px; height: 34px; }
+html[data-version="apres"] .une__societe .monogram__logo { inset: 0; width: 100%; height: 100%; object-fit: contain; }
+html[data-version="apres"][data-theme="dark"] .carte-fil .monogram__logo {
+  filter: drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff);
+}
+
+/* Défilement : le haut disparaît, favoris et recherche rejoignent la barre du bas */
+html[data-version="apres"] .tab--extra { display: none; }
+html.is-scrolled[data-version="apres"] .tab--extra { display: grid; animation: entree-tab 220ms ease both; }
+html.is-scrolled[data-version="apres"] .masthead { max-height: 0; padding-block: 0; opacity: 0; pointer-events: none; }
+html[data-version="apres"] .masthead { max-height: 80px; overflow: hidden; transition: max-height 260ms ease, padding 260ms ease, opacity 200ms ease; }
+@keyframes entree-tab { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  html[data-version="apres"] .masthead { transition: none; }
+  html.is-scrolled[data-version="apres"] .tab--extra { animation: none; }
+}
+
+html[data-version="apres"] .carte-fil__tete.carte-fil__tete--sans { grid-template-columns: 1fr auto; }
+
+/* ==========================================================================
+   ARRIVÉE COLLÉE EN HAUT (réf. profil) : la carte part du bord de l'écran,
+   logo et icônes sont posés sur la carte ; l'en-tête se révèle au défilement.
+   Marge carte / bord : 4 px, pas plus.
+   ========================================================================== */
+html[data-version="apres"] .tab--extra { display: none !important; }
+
+html[data-version="apres"][data-route="home"] .masthead {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 12;
+  max-height: none; overflow: visible; background: transparent; padding: 14px 22px 0; border: 0; box-shadow: none;
+  transition: background 220ms ease, padding 220ms ease;
+}
+html[data-version="apres"][data-route="home"] .masthead__row { min-height: 40px; }
+html[data-version="apres"][data-route="home"] .view { padding-top: 0; }
+/* sur la carte claire : logo et icônes foncés, sans contour */
+html[data-version="apres"][data-route="home"]:not(.is-scrolled) .brand__mark { color: #111114; }
+html[data-version="apres"][data-route="home"]:not(.is-scrolled) .brand__mark path { stroke: none; }
+html[data-version="apres"][data-route="home"]:not(.is-scrolled) .masthead .icon-btn { color: #111114; }
+/* au défilement : l'en-tête se révèle, plein, au-dessus du fil */
+html.is-scrolled[data-version="apres"][data-route="home"] .masthead {
+  max-height: none; opacity: 1; pointer-events: auto; background: var(--color-bg); padding: 10px 22px 6px;
+}
+
+/* La carte : 4 px du bord, collée en haut, dégradé plus marqué */
+html[data-version="apres"] .carrousel { margin-inline: calc(4px - var(--gutter)); margin-top: 0; }
+html[data-version="apres"][data-route="home"] .carrousel { margin-top: 4px; }
+html[data-version="apres"] .carrousel__piste { border-radius: 38px; clip-path: inset(0 round 38px); }
+html[data-version="apres"] .une,
+html[data-version="apres"] .une:hover,
+html[data-version="apres"][data-theme="dark"] .une,
+html[data-version="apres"][data-theme="dark"] .une:hover {
+  border-radius: 38px;
+  background: linear-gradient(180deg, #ffffff 0%, color-mix(in srgb, var(--marque, #888) 22%, #c9ccd2) 100%);
+  padding-top: 64px;
+}
+
+/* iPhone visible sur ordinateur : cadre noir, île dynamique */
+@media (min-width: 481px) {
+  body.solo .phone {
+    margin: 30px auto 36px; max-width: 375px; overflow: hidden; position: relative;
+    box-shadow: 0 0 0 11px #0c0c0e, 0 0 0 13px #3a3a40, 0 30px 80px rgba(0,0,0,.55);
+  }
+  body.solo .phone::before {
+    content: ""; position: absolute; top: 11px; left: 50%; transform: translateX(-50%);
+    width: 112px; height: 32px; border-radius: 20px; background: #000; z-index: 40; pointer-events: none;
   }
 }
+
+/* ==========================================================================
+   NAVIGATION EN BAS : noire, petite au départ, elle grandit au défilement.
+   Flou progressif depuis le bas ; l'onglet actif s'illumine (plus de fond gris).
+   ========================================================================== */
+html[data-version="apres"] .tabbar,
+html[data-version="apres"][data-theme="dark"] .tabbar {
+  background: #000; border: 1px solid rgba(255,255,255,.16); padding: 5px;
+  box-shadow: 0 10px 28px rgba(0,0,0,.45);
+  transform: translateX(-50%) scale(.68); transform-origin: 50% 100%;
+  transition: transform 340ms cubic-bezier(.2,.8,.2,1);
+}
+html.is-scrolled[data-version="apres"] .tabbar { transform: translateX(-50%) scale(1); }
+
+html[data-version="apres"] .tab,
+html[data-version="apres"][data-theme="dark"] .tab { color: #6f6f78; background: transparent; }
+html[data-version="apres"] .tab[aria-current="page"],
+html[data-version="apres"][data-theme="dark"] .tab[aria-current="page"] { background: transparent; color: #fff; }
+html[data-version="apres"] .tab[aria-current="page"] svg { filter: drop-shadow(0 0 5px rgba(255,255,255,.85)) drop-shadow(0 0 12px rgba(255,255,255,.35)); }
+html[data-version="apres"] .tab__badge,
+html[data-version="apres"][data-theme="dark"] .tab__badge { background: #fff; color: #000; }
+
+/* Flou progressif : il part du bas de l'écran et s'estompe vers le haut */
+html[data-version="apres"] .app::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 150px; z-index: 20; pointer-events: none;
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  -webkit-mask-image: linear-gradient(to top, #000 15%, transparent 100%); mask-image: linear-gradient(to top, #000 15%, transparent 100%);
+  background: linear-gradient(to top, color-mix(in srgb, var(--color-bg) 55%, transparent), transparent);
+}
+@media (prefers-reduced-motion: reduce) { html[data-version="apres"] .tabbar { transition: none; } }
+
+/* Barre du bas : au départ transparente et petite, ensuite noire à sa taille normale */
+html[data-version="apres"]:not(.is-scrolled) .tabbar,
+html[data-version="apres"][data-theme="dark"]:not(.is-scrolled) .tabbar {
+  background: transparent; border-color: transparent; box-shadow: none;
+}
+html[data-version="apres"] .tabbar { transition: transform 340ms cubic-bezier(.2,.8,.2,1), background 300ms ease, border-color 300ms ease, box-shadow 300ms ease; }
+html[data-version="apres"]:not(.is-scrolled) .tab { color: rgba(128,128,136,.9); }
+
+/* Première carte : collée tout en haut, plus haute et plus grande */
+html[data-version="apres"][data-route="home"] .carrousel { margin-top: 0; }
+html[data-version="apres"] .une { min-height: 500px; padding-top: 84px; }
+html[data-version="apres"] .une__grand { font-size: 1.15em; }
+
+/* En-tête : toujours transparent, même au défilement. Un flou discret depuis le haut aide la lecture. */
+html.is-scrolled[data-version="apres"][data-route="home"] .masthead,
+html[data-version="apres"][data-route="home"] .masthead { background: transparent !important; }
+html[data-version="apres"][data-route="home"] .masthead::before {
+  content: ""; position: absolute; inset: 0 0 -26px 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 300ms ease;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent 100%); mask-image: linear-gradient(to bottom, #000 40%, transparent 100%);
+}
+html.is-scrolled[data-version="apres"][data-route="home"] .masthead::before { opacity: 1; }
+html.is-scrolled[data-version="apres"][data-route="home"] .brand__mark { color: var(--color-text); }
+html.is-scrolled[data-version="apres"][data-route="home"] .masthead .icon-btn { color: var(--color-text); }
+
+/* Plus de flou en haut (il faisait surgir du noir) */
+html[data-version="apres"][data-route="home"] .masthead::before { display: none; }
+
+/* Clair : la lumière vient du haut, donc le fond est gris et les blocs, devant, sont blancs */
+html[data-version="apres"]:not([data-theme="dark"]) {
+  --color-bg: #e8eaee;
+  --color-surface: #e8eaee;
+  --bloc: #ffffff;
+  --color-surface-alt: #ffffff;
+  --color-hairline: #dcdfe5;
+}
+html[data-version="apres"]:not([data-theme="dark"]) .filter { background: #fff; }
+html[data-version="apres"]:not([data-theme="dark"]) .filter[aria-pressed="true"] { background: #14213d; color: #fff; }
+
+/* Barre du bas moins haute */
+html[data-version="apres"] .tab { min-height: 44px; }
+html[data-version="apres"] .tabbar { padding: 3px; }
+
+/* Barre du bas : toujours la même (taille pleine, noire), plus d'animation */
+html[data-version="apres"] .tabbar,
+html[data-version="apres"][data-theme="dark"] .tabbar,
+html[data-version="apres"]:not(.is-scrolled) .tabbar,
+html[data-version="apres"][data-theme="dark"]:not(.is-scrolled) .tabbar,
+html.is-scrolled[data-version="apres"] .tabbar {
+  transform: translateX(-50%) scale(1); transition: none;
+  background: #000; border: 1px solid rgba(255,255,255,.16); box-shadow: 0 10px 28px rgba(0,0,0,.45);
+}
+html[data-version="apres"]:not(.is-scrolled) .tab { color: #6f6f78; }
+html[data-version="apres"] .tab[aria-current="page"] { color: #fff; }
+
+/* Haut : verre liquide derrière le logo et derrière les icônes */
+html[data-version="apres"][data-route="home"] .brand,
+html[data-version="apres"][data-route="home"] .masthead__actions {
+  background: rgba(255,255,255,.34);
+  -webkit-backdrop-filter: blur(18px) saturate(1.7); backdrop-filter: blur(18px) saturate(1.7);
+  border: 1px solid rgba(255,255,255,.55);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 -1px 0 rgba(255,255,255,.12), 0 6px 18px rgba(0,0,0,.18);
+  border-radius: 999px;
+}
+html[data-version="apres"][data-route="home"] .brand { padding: 4px 12px; display: grid; place-items: center; }
+html[data-version="apres"][data-route="home"] .masthead__actions { padding: 2px 6px; gap: 2px; }
+html.is-scrolled[data-version="apres"][data-route="home"] .brand,
+html.is-scrolled[data-version="apres"][data-route="home"] .masthead__actions { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.28); }
+
+/* Verre lisible quoi qu'il y ait dessous : fond teinté, flou fort, icônes à contraste fixe */
+html[data-version="apres"][data-route="home"] .brand,
+html[data-version="apres"][data-route="home"] .masthead__actions,
+html.is-scrolled[data-version="apres"][data-route="home"] .brand,
+html.is-scrolled[data-version="apres"][data-route="home"] .masthead__actions {
+  background: rgba(255,255,255,.72); border: 1px solid rgba(255,255,255,.9);
+  -webkit-backdrop-filter: blur(28px) saturate(1.4); backdrop-filter: blur(28px) saturate(1.4);
+  box-shadow: 0 6px 20px rgba(0,0,0,.16);
+}
+html[data-version="apres"][data-theme="dark"][data-route="home"] .brand,
+html[data-version="apres"][data-theme="dark"][data-route="home"] .masthead__actions,
+html.is-scrolled[data-version="apres"][data-theme="dark"][data-route="home"] .brand,
+html.is-scrolled[data-version="apres"][data-theme="dark"][data-route="home"] .masthead__actions {
+  background: rgba(14,14,18,.66); border: 1px solid rgba(255,255,255,.2);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 6px 20px rgba(0,0,0,.35);
+}
+/* logo plus petit, dans une capsule à sa taille */
+html[data-version="apres"][data-route="home"] .brand { padding: 5px 14px; }
+html[data-version="apres"][data-route="home"] .brand__mark { width: 38px; }
+/* contraste fixe : sombre sur verre clair, clair sur verre sombre, sans contour bleu */
+html[data-version="apres"][data-route="home"] .brand__mark,
+html[data-version="apres"][data-route="home"] .masthead .icon-btn,
+html.is-scrolled[data-version="apres"][data-route="home"] .brand__mark,
+html.is-scrolled[data-version="apres"][data-route="home"] .masthead .icon-btn { color: #111114; }
+html[data-version="apres"][data-route="home"] .brand__mark path { stroke: none !important; }
+html[data-version="apres"][data-theme="dark"][data-route="home"] .brand__mark,
+html[data-version="apres"][data-theme="dark"][data-route="home"] .masthead .icon-btn,
+html.is-scrolled[data-version="apres"][data-theme="dark"][data-route="home"] .brand__mark,
+html.is-scrolled[data-version="apres"][data-theme="dark"][data-route="home"] .masthead .icon-btn { color: #f4f4f5; }
+
+/* Au défilement : le texte s'efface doucement sous l'en-tête, à la couleur du fond (rien de noir qui surgit) */
+html[data-version="apres"][data-route="home"] .masthead::before {
+  display: block; inset: 0 0 -18px 0; -webkit-backdrop-filter: none; backdrop-filter: none; -webkit-mask-image: none; mask-image: none;
+  background: linear-gradient(to bottom, var(--color-bg) 62%, transparent 100%);
+}
+
+/* Les cartes à l'écart du centre sont un peu plus petites et discrètes ; elles grandissent en entrant dans le champ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-version="apres"] .carte-fil {
+      animation: carte-focus linear both;
+      animation-timeline: view(block);
+      animation-range: entry 0% exit 100%;
+      transform-origin: 50% 50%;
+    }
+    @keyframes carte-focus {
+      0%   { transform: scale(.9);  opacity: .55; }
+      30%  { transform: scale(1);   opacity: 1; }
+      70%  { transform: scale(1);   opacity: 1; }
+      100% { transform: scale(.9);  opacity: .55; }
+    }
+  }
+}
+
+/* Plus de dégradé ni de flou sombre au bas de l'écran : inutile */
+html[data-version="apres"] .app::after { display: none; }
+
+/* Bas : le flou revient. Haut : plus aucun dégradé, ni flou, sous l'en-tête. */
+html[data-version="apres"] .app::after { display: block; }
+html[data-version="apres"][data-route="home"] .masthead::before { display: none !important; }
+
+/* ==========================================================================
+   LECTURE D'UNE ACTUALITÉ (réf. entretien) : panneau sombre aux coins ronds,
+   grand titre blanc, puis des lignes « libellé | texte ». Le fait en gras.
+   ========================================================================== */
+html[data-version="apres"] .sheet-full {
+  background: #0a0a0b; color: #f4f4f5; border-radius: 36px; margin: 6px; height: calc(100% - 12px); overflow: hidden;
+}
+html[data-version="apres"] .sheet-full__bar { border: 0; background: transparent; padding: 14px 18px 4px; }
+html[data-version="apres"] .sheet-full .icon-btn,
+html[data-version="apres"] .sheet-full .trust { color: #f4f4f5; }
+html[data-version="apres"] .sheet-full__body { padding: 8px 24px 32px; }
+html[data-version="apres"] .sheet-full__foot { border: 0; background: transparent; padding: 8px 24px 22px; }
+html[data-version="apres"] .sheet-full__foot .btn { background: #f4f4f5; color: #0a0a0b; }
+
+html[data-version="apres"] .lecture__titre {
+  font-size: 30px; line-height: 1.12; font-weight: 500; letter-spacing: -.01em; color: #fff;
+  text-indent: 1.6em; margin: 14px 0 12px; text-wrap: balance;
+}
+html[data-version="apres"] .lecture__chiffre { margin: 0 0 28px 0; font-size: 16px; }
+html[data-version="apres"] .lecture__chiffre .delta { background: none; padding: 0; color: #f4f4f5; font-weight: 600; }
+html[data-version="apres"] .lecture__chiffre .delta--down { color: #f19a9a; }
+html[data-version="apres"] .lecture__ligne { display: grid; grid-template-columns: 76px 1fr; gap: 14px; margin-bottom: 26px; font-size: 15px; line-height: 1.4; }
+html[data-version="apres"] .lecture__ligne > span { font-weight: 700; color: #fff; }
+html[data-version="apres"] .lecture__ligne p { margin: 0 0 14px; color: #d6d6da; }
+html[data-version="apres"] .lecture__ligne p:last-child { margin-bottom: 0; }
+html[data-version="apres"] .lecture__ligne--gras p { font-weight: 700; color: #fff; }
+html[data-version="apres"] .lecture__source { margin: 6px 0 0; font-size: 13px; color: #8b8b93; }
+
+/* Lecture : plein écran, une barre en haut pour fermer, typographie de la référence */
+html:has(.sheet-full) .tabbar { display: none !important; }
+html[data-version="apres"]:has(.sheet-full) .app::after { display: none; }
+html[data-version="apres"] .sheet-full { margin: 0; height: 100%; border-radius: 0; background: #0a0a0b; }
+html[data-version="apres"] .lecture__grip { display: block; width: 100%; padding: 10px 0 2px; background: none; border: 0; cursor: pointer; flex: none; }
+html[data-version="apres"] .lecture__grip span { display: block; width: 44px; height: 5px; margin: 0 auto; border-radius: 3px; background: #4a4a52; }
+html[data-version="apres"] .sheet-full__bar { padding: 4px 18px 0; }
+html[data-version="apres"] .sheet-full__bar .trust { font-size: 13px; color: #8b8b93; }
+html[data-version="apres"] .sheet-full__body { padding: 18px 22px 40px; }
+html[data-version="apres"] .lecture__titre { font-size: 33px; line-height: 1.08; font-weight: 500; letter-spacing: -.015em; text-indent: 2.3em; margin: 0 0 30px; text-wrap: pretty; }
+html[data-version="apres"] .lecture__ligne { grid-template-columns: 62px 1fr; gap: 10px; margin-bottom: 22px; font-size: 14.5px; line-height: 1.32; }
+html[data-version="apres"] .lecture__ligne p { margin: 0 0 15px; }
+html[data-version="apres"] .lecture__source { font-size: 12.5px; margin-top: 8px; padding-left: 72px; }
+html[data-version="apres"] .sheet-full { inset: 0; height: auto; width: auto; }
+html[data-version="apres"] .sheet-full__bar .trust { color: #a1a1aa; }
+html[data-version="apres"] .sheet-full__bar .trust b { color: #f4f4f5; }
+html[data-version="apres"] .layer:has(.sheet-full) { background: #0a0a0b; }
+html[data-version="apres"] .lecture__grip { padding-top: calc(50px + env(safe-area-inset-top, 0px)); }
+
+/* Lecture : vraiment plein écran, tout aligné à gauche, couleurs selon le thème */
+html[data-version="apres"] .layer:has(.sheet-full) { position: absolute; inset: 0; }
+html[data-version="apres"] .sheet-full {
+  position: absolute !important; inset: 0 !important; width: auto !important; height: auto !important;
+  margin: 0 !important; border-radius: 0 !important; border: 0 !important;
+  background: var(--color-bg); color: var(--color-text);
+}
+html[data-version="apres"] .layer:has(.sheet-full) { background: var(--color-bg); }
+html[data-version="apres"] .sheet-full .icon-btn,
+html[data-version="apres"] .sheet-full .trust b,
+html[data-version="apres"] .lecture__titre,
+html[data-version="apres"] .lecture__ligne > span,
+html[data-version="apres"] .lecture__ligne--gras p { color: var(--color-text); }
+html[data-version="apres"] .lecture__ligne p { color: var(--color-text); opacity: .82; }
+html[data-version="apres"] .lecture__ligne--gras p { opacity: 1; }
+html[data-version="apres"] .sheet-full__bar .trust,
+html[data-version="apres"] .lecture__source { color: var(--color-text-muted); }
+html[data-version="apres"] .lecture__grip span { background: var(--color-hairline); }
+html[data-version="apres"] .sheet-full__foot .btn { background: var(--color-text); color: var(--color-bg); }
+
+html[data-version="apres"] .lecture__titre { font-size: 28px; line-height: 1.12; text-indent: 0; margin: 0 0 26px; }
+html[data-version="apres"] .lecture__ligne { display: block; margin-bottom: 24px; font-size: 14px; line-height: 1.45; }
+html[data-version="apres"] .lecture__ligne > span { display: block; margin-bottom: 6px; font-size: 14px; }
+html[data-version="apres"] .lecture__ligne p { margin: 0 0 14px; }
+html[data-version="apres"] .lecture__source { padding-left: 0; }
+
+/* Lecture : deux colonnes (libellé | texte), seulement la barre, le favori et le bouton */
+html[data-version="apres"] .sheet-full .trust,
+html[data-version="apres"] .sheet-full .icon-btn[data-action="close"] { display: none; }
+html[data-version="apres"] .sheet-full__bar { justify-content: flex-end; }
+html[data-version="apres"] .lecture__ligne { display: grid; grid-template-columns: 82px 1fr; gap: 10px; margin-bottom: 22px; }
+html[data-version="apres"] .lecture__ligne > span { display: block; margin: 0; }
+html[data-version="apres"] .lecture__source { padding-left: 92px; }
+/* le contenu occupe toute la page ; le bouton flotte, plus haut */
+html[data-version="apres"] .sheet-full__body { padding-bottom: 130px; }
+html[data-version="apres"] .sheet-full__foot { position: absolute; left: 0; right: 0; bottom: 36px; background: transparent; padding: 0 22px; }
+
+/* Lecture : plus de barre grise ; la croix est là, avec le favori ; le contenu monte */
+html[data-version="apres"] .lecture__grip { display: none; }
+html[data-version="apres"] .sheet-full .icon-btn[data-action="close"] { display: inline-flex; }
+html[data-version="apres"] .sheet-full__bar { padding: 52px 18px 0; }
+html[data-version="apres"] .sheet-full__body { padding-top: 6px; }
+html[data-version="apres"] .sheet-full__bar { padding: calc(14px + env(safe-area-inset-top, 0px)) 18px 0; }
+html[data-version="apres"] .sheet-full__body { padding-top: 0; margin-top: -4px; }
+html[data-version="apres"] .lecture__titre { margin-top: 18px; }
+html[data-version="apres"] .lecture__ligne--source p { margin: 0 0 4px; font-size: 14px; }
+html[data-version="apres"] .lecture__ligne--source a { color: var(--color-primary); text-decoration: underline; text-underline-offset: 3px; opacity: 1; }
+html[data-version="apres"] .lecture__ligne--source a { color: inherit; text-decoration: underline; text-underline-offset: 3px; font-weight: 400; transition: font-weight 120ms; }
+html[data-version="apres"] .lecture__ligne--source a:hover { font-weight: 600; }
+
+/* Lecture : typographie plus posée : un seul poids pour le gras, du texte plus grand et plus aéré */
+html[data-version="apres"] .sheet-full__body { padding-inline: 24px; }
+html[data-version="apres"] .lecture__titre { font-size: 30px; line-height: 1.1; font-weight: 500; letter-spacing: -.02em; margin: 20px 0 38px; }
+html[data-version="apres"] .lecture__ligne { grid-template-columns: 76px 1fr; gap: 12px; margin-bottom: 34px; font-size: 15px; line-height: 1.5; }
+html[data-version="apres"] .lecture__ligne > span { font-weight: 600; font-size: 15px; }
+html[data-version="apres"] .lecture__ligne p { margin: 0 0 18px; font-weight: 400; opacity: .78; }
+html[data-version="apres"] .lecture__ligne--gras p { font-weight: 600; opacity: 1; }
+html[data-version="apres"] .lecture__ligne--source p { font-size: 15px; margin: 0 0 6px; }
+html[data-version="apres"] .lecture__ligne--source a { opacity: 1; }
+
+/* Lecture : plus petit (c'était trop grand) et flou doux au bas de l'écran */
+html[data-version="apres"] .lecture__titre { font-size: 25px; line-height: 1.12; margin: 14px 0 28px; }
+html[data-version="apres"] .lecture__ligne { grid-template-columns: 64px 1fr; gap: 10px; margin-bottom: 26px; font-size: 13px; line-height: 1.5; }
+html[data-version="apres"] .lecture__ligne > span { font-size: 13px; }
+html[data-version="apres"] .lecture__ligne p { margin: 0 0 13px; }
+html[data-version="apres"] .lecture__ligne--source p { font-size: 13px; margin: 0 0 4px; }
+html[data-version="apres"] .sheet-full__foot::before {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -36px; height: 150px; z-index: -1; pointer-events: none;
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  -webkit-mask-image: linear-gradient(to top, #000 25%, transparent 100%); mask-image: linear-gradient(to top, #000 25%, transparent 100%);
+}
+html[data-version="apres"] .sheet-full__foot { isolation: isolate; }
+html[data-version="apres"] .sheet-full__foot .btn,
+html[data-version="apres"] .sheet-full__foot .btn:focus,
+html[data-version="apres"] .sheet-full__foot .btn:hover { border: 0; box-shadow: none; outline: 0; }
+html[data-version="apres"] .sheet-full__foot .btn:focus-visible { outline: 2px solid var(--color-text); outline-offset: 3px; }
+html[data-version="apres"] .sheet-full__foot .btn { padding-top: 10px; padding-bottom: 18px; line-height: 1.2; }
+
+/* ==========================================================================
+   MÊME EN-TÊTE SUR TOUTES LES PAGES : verre derrière le logo et les icônes,
+   mêmes tailles, mêmes marges. Seul l'accueil le superpose à la carte.
+   ========================================================================== */
+html[data-version="apres"] .masthead,
+html.is-scrolled[data-version="apres"] .masthead { max-height: none; opacity: 1; pointer-events: auto; background: transparent !important; border: 0; box-shadow: none; padding: 14px 22px 0; overflow: visible; }
+html[data-version="apres"] .masthead::before { display: none !important; }
+html[data-version="apres"] .masthead__row { min-height: 40px; }
+
+html[data-version="apres"] .masthead .brand,
+html[data-version="apres"] .masthead .masthead__actions {
+  background: rgba(255,255,255,.72); border: 1px solid rgba(255,255,255,.9); border-radius: 999px;
+  -webkit-backdrop-filter: blur(28px) saturate(1.4); backdrop-filter: blur(28px) saturate(1.4);
+  box-shadow: 0 6px 20px rgba(0,0,0,.16);
+}
+html[data-version="apres"][data-theme="dark"] .masthead .brand,
+html[data-version="apres"][data-theme="dark"] .masthead .masthead__actions {
+  background: rgba(14,14,18,.66); border: 1px solid rgba(255,255,255,.2);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 6px 20px rgba(0,0,0,.35);
+}
+html[data-version="apres"] .masthead .brand { padding: 5px 14px; display: grid; place-items: center; }
+html[data-version="apres"] .masthead .masthead__actions { padding: 2px 6px; gap: 2px; }
+html[data-version="apres"] .masthead .brand__mark { width: 38px; color: #111114; }
+html[data-version="apres"] .masthead .brand__mark path { stroke: none !important; }
+html[data-version="apres"] .masthead .icon-btn { color: #111114; }
+html[data-version="apres"][data-theme="dark"] .masthead .brand__mark,
+html[data-version="apres"][data-theme="dark"] .masthead .icon-btn { color: #f4f4f5; }
+/* hors accueil, l'en-tête reste dans le flux */
+html[data-version="apres"]:not([data-route="home"]) .masthead { position: relative; }
+html[data-version="apres"] .sheet-full__foot .btn { padding-top: 13px; padding-bottom: 15px; }
+
+/* Formulaire « Nous écrire » : champs et zone #erreurs */
+.form { display: grid; gap: var(--space-1); }
+.form label { font-size: var(--text-sm); font-weight: 600; margin-top: var(--space-1); }
+.form input, .form textarea, .form select {
+  width: 100%; font: inherit; font-size: var(--text-md); color: var(--color-text);
+  background: var(--color-surface); border: 1px solid var(--color-text-muted); border-radius: var(--radius-card); padding: var(--space-1) var(--space-2);
+}
+.form [aria-invalid="true"] { border-color: var(--color-down, #b3261e); border-width: 2px; }
+.form input:focus-visible, .form textarea:focus-visible, .form select:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+#erreurs:empty { display: none; }
+#erreurs { color: var(--color-down, #b3261e); font-size: var(--text-sm); }
+#erreurs ul { margin: 0; padding-left: 1.2em; }
+#erreurs li::marker { content: "⚠ "; }
+.form .btn { margin-top: var(--space-1); }
+
+.proposer { margin: 0 0 var(--space-2); }
