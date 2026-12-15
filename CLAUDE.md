@@ -1,12 +1,12 @@
 # Sentia — règles du projet (M291)
 
 Application mobile d'actualité financière suisse : chaque actualité est résumée en Fait → Impact → Analyse.
-Version finale = `Projet Finance/site-final/`. Les trois pistes de `Projet Finance/Réalisations/` sont des archives de comparaison.
+Version finale = à la RACINE du dépôt (copie de `Projet Finance/site-final/`, qui reste le dossier de travail ; `release/` en est la copie figée pour le rendu). Les trois pistes de `Projet Finance/Réalisations/` sont des archives de comparaison.
 
 ## 1. Technologies : « utilise X, PAS Y »
 - HTML5 sémantique, CSS3 et JavaScript natif, PAS de framework (React, Vue, Tailwind, Bootstrap…). Raison : exigence du module ICT 291.
 - Polices locales (dossier `fonts/`), PAS de Google Fonts ni de CDN. Raison : aucune dépendance externe.
-- Typographie (version Après) : **police du système** seule (`system-ui`), PAS Newsreader ni Montserrat (paire jugée « IA » le 2026-12-01). Cinq tailles (13, 15, 17, 22, 28 px), deux graisses, casse de phrase, pas de capitales espacées ni d'italique. La version Avant garde Newsreader + Montserrat pour la comparaison.
+- Typographie (version Après) : **police du système** seule (`system-ui`), PAS Newsreader ni Montserrat (paire jugée « IA » le 2026-12-01). Texte de lecture à 16 px (critère « texte ≥ 16 px » du prof) ; tailles principales : 16, 17, 22, 28 px (petits textes 12–15 px tolérés pour les libellés), deux graisses, casse de phrase, pas de capitales espacées ni d'italique. La version Avant garde Newsreader + Montserrat pour la comparaison.
 - Un seul accent : `#023564` (12,4:1 avec du blanc), réservé à ce qui se clique. La hausse s'affiche en noir (flèche + signe), seule la baisse est en rouge. Pas de cadres, filets ni pastilles à initiales : la hiérarchie vient de l'espace. PAS de vert ni d'orange (couleurs de la Piste B, écartées).
 
 ## 2. Variables CSS (noms imposés par la fiche e3-1)
@@ -16,7 +16,8 @@ Les variables supplémentaires gardent le même préfixe (`--color-*`, `--space-
 ## 3. Emplacements (ne rien inventer)
 - Site final : `Projet Finance/site-final/` (`index.html`, `style.css`, `app.js`, `data.json`, `fonts/`, `logos/`).
 - Les actualités vivent dans `data.json` (étiquettes en français, `"statut": "demo"`), PAS dans `app.js`. Le site se teste avec `lancer-sentia.bat` (double-clic, sans VS Code) ou Live Server (`http://127.0.0.1`), PAS en double-cliquant (`file://` bloque le `fetch`).
-- Accueil e3-1 : `index.html` et `style.css` à la racine du dépôt.
+- La racine du dépôt contient le site rendu : `index.html`, `style.css`, `app.js`, `data.json`, `fonts/`, `logos/`, plus `README.md`, `UX.md`, `TESTS.md` et `release/` (voir le pack d'évaluation). Après chaque modification de `site-final/`, copier `index.html`, `style.css`, `app.js`, `data.json` à la racine ET dans `release/` pour qu'ils restent identiques.
+- Avant le 2026-12-15, la racine contenait la version « cours » (cartes générées par `afficherLieux`) : elle reste dans l'historique git.
 - Ateliers : `exercices/s09/`.
 - Documents de conception : `Projet Finance/Design/` (brief, critique, matrice, piste hybride, audits, wireframes).
 - Logo : l'icône seule (pas le mot « Sentia » à côté), en haut à gauche.

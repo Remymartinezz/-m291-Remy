@@ -80,5 +80,5 @@ Davin Burkhart a testé Sentia. Ce qui a été modifié ensuite : la hiérarchie
 
 - Fonctionne : fil de 30 fiches chargé depuis `data.json`, filtres, recherche avec message si rien, favoris (localStorage), lecture Fait / Impact / Analyse, formulaire « Proposer une actualité » validé en JavaScript, thèmes clair et sombre, version Avant / Après.
 - Les actualités sont des fiches de démonstration (`statut: "demo"`) : elles ne sont pas de vraies dépêches.
-- Faible : le petit texte de la lecture fait 13 px (voir `UX.md`).
+- Faible : quelques petits textes (nom de société 13 px, âge 12 px, barre du bas 13 px) restent sous 16 px (voir `UX.md`). Le texte de lecture est à 16 px.
 - Le formulaire n'envoie rien : il valide puis affiche un message de démonstration.

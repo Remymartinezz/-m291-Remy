@@ -2208,3 +2208,14 @@ html[data-theme="light"] { color-scheme: light; }
 /* Les pages du carrousel sont droites : seul le cadre du carrousel est arrondi (en bas), il ne bouge pas quand on change de carte */
 html[data-version="apres"] .carrousel__page, html[data-version="apres"] .carrousel__page .une { border-radius: 0; }
 .carrousel__page { scroll-snap-stop: always; }
+
+/* Texte de lecture : 16 px (critère UX « texte lisible ») */
+html[data-version="apres"] .lecture__ligne,
+html[data-version="apres"] .lecture__ligne > span,
+html[data-version="apres"] .lecture__ligne p,
+html[data-version="apres"] .lecture__ligne--source p,
+html[data-version="apres"] .lecture__source { font-size: 16px; line-height: 1.45; }
+html[data-version="apres"] .lecture__ligne { grid-template-columns: 90px 1fr; }
+html[data-version="apres"] .lecture__source { padding-left: 100px; }
+html[data-version="apres"] .onb .sheet__lead, html[data-version="apres"] .onb__lead { font-size: 16px; }
+html[data-version="apres"] .form label { font-size: 14px; }

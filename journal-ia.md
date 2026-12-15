@@ -1,5 +1,7 @@
 # Journal IA : module ICT 291
 
+> Note du 15 décembre 2026 : les entrées du 10 novembre au 24 novembre parlent de la version « cours » de Sentia (cartes générées par `afficherLieux`, formulaire `#form-contact`). Le 15 décembre, la racine du dépôt a été remplacée par la version finale (`site-final`) ; l'ancienne reste dans l'historique git. Le journal demandé par le prof se trouve dans `README.md` (section « Journal IA »).
+
 Une entrée par usage d'une IA dans le projet : ce que j'ai demandé, ce qu'elle a rendu, ce que j'ai vérifié et corrigé à la main.
 
 ---
