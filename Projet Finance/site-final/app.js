@@ -215,13 +215,18 @@
     } else {
       list = list.filter((n) => n.cats.indexOf(state.filter) > -1);
     }
-    const q = state.query.trim().toLowerCase().replace(/'/g, '’');   // l'apostrophe tapée = l'apostrophe affichée
-    if (q) list = list.filter((n) => (n.title + ' ' + n.company + ' ' + n.ticker + ' ' + n.teaser).toLowerCase().indexOf(q) > -1);
+    const q = sansAccent(state.query.trim().replace(/'/g, '’'));   // l'apostrophe tapée = l'apostrophe affichée
+    if (q) list = list.filter((n) => sansAccent(n.title + ' ' + n.company + ' ' + n.ticker + ' ' + n.teaser).indexOf(q) > -1);
     return trier(list);
   }
 
   // Ordre du fil : d'abord les fiches qui touchent le plus de catégories choisies par l'utilisateur,
   // puis la plus récente. Sans catégorie choisie, seul l'ordre chronologique compte.
+  // Minuscules et sans accents : « nestle » trouve « Nestlé »
+  function sansAccent(texte) {
+    return String(texte).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+
   function trier(list) {
     const pertinence = (n) => n.cats.filter((c) => state.prefs.indexOf(c) > -1).length;
     return list.slice().sort((a, b) =>
