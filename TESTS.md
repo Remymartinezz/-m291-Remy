@@ -15,7 +15,7 @@ Aussi vérifié : aucune erreur dans la console, aucune requête en 404, pas de 
 
 ## 2. Test croisé reçu d'un·e camarade
 
-Testeur : Davin Burkhart (camarade). Ce qui est écrit ici vient de ce que j'ai retenu de son test et de ce que j'ai changé ensuite ; je n'ai pas gardé ses phrases exactes.
+Testeur : Davin Burkhardt (camarade). Ce qui est écrit ici vient de ce que j'ai retenu de son test et de ce que j'ai changé ensuite ; je n'ai pas gardé ses phrases exactes.
 
 - Hiérarchie visuelle : à revoir → hiérarchie retravaillée avec une seule typographie.
 - Boutons : la place du bouton « Proposer une actualité » n'était pas bonne → il est dans la barre du bas. Les boutons du haut passent de part et d'autre de l'île dynamique, à sa hauteur.

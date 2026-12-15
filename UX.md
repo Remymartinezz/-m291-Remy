@@ -25,7 +25,7 @@ Mesures faites dans le navigateur à 375 px de large, thème sombre et clair ide
 ## 4. Ce que le test a changé
 
 - Test du 15 décembre 2026 : la recherche « nestle » (sans accent) ne trouvait rien alors que « Nestlé » existe. Corrigé dans le commit `420c2b2` ; « nestle » donne maintenant 1 résultat.
-- Test croisé (Davin Burkhart) : hiérarchie visuelle à revoir → retravaillée, avec une seule typographie ; bouton « Proposer » déplacé dans la barre du bas ; boutons du haut de part et d'autre de l'île dynamique. Détail dans `TESTS.md`.
+- Test croisé (Davin Burkhardt) : hiérarchie visuelle à revoir → retravaillée, avec une seule typographie ; bouton « Proposer » déplacé dans la barre du bas ; boutons du haut de part et d'autre de l'île dynamique. Détail dans `TESTS.md`.
 
 ## 5. Ce qui reste faible
 

@@ -7,14 +7,20 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="solo">
-  <!-- Comparateur Avant / Après (grand écran uniquement) -->
-  <aside class="comparateur" aria-label="Comparer les versions">
-    <p class="comparateur__titre">Comparer</p>
+  <!-- Panneau de contrôle (ordinateur uniquement) : comparateur Avant / Après et rejouer l'introduction -->
+  <aside class="comparateur" aria-label="Panneau de contrôle">
+    <p class="comparateur__titre">Panneau de contrôle</p>
     <div class="comparateur__choix" role="group" aria-label="Version affichée">
       <button class="comparateur__btn" type="button" data-version="avant" aria-pressed="false">Avant</button>
       <button class="comparateur__btn" type="button" data-version="apres" aria-pressed="true">Après</button>
     </div>
-<p class="comparateur__aide">Avant : Piste A d’origine.<br>Après : site final (fond blanc, accent unique).</p>
+    <div class="panneau__actions">
+      <button class="panneau__btn" type="button" data-action="demo-intro">Refaire l’introduction</button>
+      <button class="panneau__btn" type="button" data-action="demo-splash">Revoir l’écran d’accueil</button>
+      <button class="panneau__btn" type="button" data-action="prefs">Choisir mes catégories</button>
+      <button class="panneau__btn" type="button" data-action="demo-theme">Changer de thème</button>
+      <button class="panneau__btn" type="button" data-action="reset">Tout réinitialiser</button>
+    </div>
   </aside>
   <!-- Cadre smartphone : simple décor de présentation (390 × 844) -->
   <div class="phone">

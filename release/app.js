@@ -815,6 +815,19 @@
       t.closest('.row').querySelector('.row__main').textContent = 'Mode ' + (state.dark ? 'sombre' : 'clair');
       setTimeout(() => racine.classList.remove('theme-fade'), 400);
     },
+    // Panneau de contrôle (ordinateur) : rejouer l'introduction sans effacer les données
+    'demo-intro'() { state.route = 'home'; state.detail = null; state.sheet = null; state.editionPrefs = false; draftPrefs = state.prefs.slice(); state.onboarding = 0; render(); },
+    'demo-splash'() {
+      const sp = $('splash'); sp.innerHTML = splashHtml(); sp.hidden = false;
+      setTimeout(() => { sp.classList.add('splash--out'); setTimeout(() => { sp.hidden = true; sp.classList.remove('splash--out'); }, reduceMotion ? 0 : 450); }, 1700);
+    },
+    'demo-theme'() {
+      state.dark = !state.dark; store.set('dark', state.dark);
+      const racine = document.documentElement;
+      racine.classList.add('theme-fade'); racine.dataset.theme = state.dark ? 'dark' : 'light';
+      setTimeout(() => racine.classList.remove('theme-fade'), 400);
+      if (state.route === 'settings') render();
+    },
     chip(t) { toggle(state.notifChips, t.dataset.chip); render(); },
     prefs() { draftPrefs = state.prefs.slice(); state.editionPrefs = true; state.onboarding = 2; render(); },
     fiabilite() { state.sheet = 'fiabilite'; render(); },

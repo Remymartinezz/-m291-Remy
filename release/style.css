@@ -2219,3 +2219,35 @@ html[data-version="apres"] .lecture__ligne { grid-template-columns: 90px 1fr; }
 html[data-version="apres"] .lecture__source { padding-left: 100px; }
 html[data-version="apres"] .onb .sheet__lead, html[data-version="apres"] .onb__lead { font-size: 16px; }
 html[data-version="apres"] .form label { font-size: 14px; }
+
+/* ==========================================================================
+   MISE EN PAGE ORDINATEUR : l'écran est au centre ; le panneau de contrôle est à gauche (≥ 900 px)
+   Sur téléphone (≤ 480 px) : l'appli prend toute la largeur et toute la hauteur.
+   ========================================================================== */
+@media (min-width: 481px) {
+  html body.solo { display: flex; align-items: center; justify-content: center; min-height: 100dvh; height: 100dvh; overflow: hidden; }
+  body.solo .phone { margin: 0; height: min(calc(100dvh - 48px), 812px); flex: none; }
+}
+@media (max-width: 480px) {
+  html body.solo { display: block; }
+  body.solo .phone { max-width: none; width: 100vw; height: 100dvh; margin: 0; border-radius: 0; box-shadow: none; }
+  body.solo .app { border-radius: 0; }
+  body.solo .phone::before { display: none; }
+}
+
+/* Panneau de contrôle : caché sauf sur grand écran */
+body.solo .comparateur { display: none; }
+@media (min-width: 900px) {
+  body.solo .comparateur {
+    display: block; position: fixed; left: 32px; top: 50%; transform: translateY(-50%);
+    width: 230px; padding: 16px; background: var(--color-surface, #fff); border: 0; border-radius: 22px;
+    box-shadow: 0 8px 30px -12px rgba(0, 0, 0, .35); font-family: system-ui, sans-serif;
+  }
+  body.solo .comparateur__titre { display: block; margin: 0 0 12px; font-size: 14px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--color-text); }
+  body.solo .comparateur__aide { display: none; }
+  body.solo .comparateur__btn { min-width: 0; min-height: 40px; font-size: 14px; border-radius: 12px; }
+  .panneau__actions { display: grid; gap: 8px; margin-top: 14px; }
+  .panneau__btn { min-height: 44px; padding: 0 14px; border-radius: 14px; background: var(--color-bg); color: var(--color-text); font-size: 14px; font-weight: 500; text-align: left; border: 0; cursor: pointer; }
+  .panneau__btn:hover { filter: brightness(.95); }
+  .panneau__btn:focus-visible, .comparateur__btn:focus-visible { outline: 2px solid var(--color-text); outline-offset: 2px; }
+}

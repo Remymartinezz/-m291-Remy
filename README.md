@@ -48,7 +48,7 @@ Polices : Montserrat et Newsreader (version Avant), fichiers dans `fonts/`, lice
 
 ## Ce que le test croisé a changé
 
-Davin Burkhart a testé Sentia. Ce qui a été modifié ensuite : la hiérarchie visuelle (retravaillée, avec une seule typographie), la place des boutons (le + dans la barre du bas ; favoris et recherche d'un côté de l'île dynamique, le logo de l'autre, à sa hauteur) et les nombres d'actualités en pastille. Détail dans `TESTS.md`.
+Davin Burkhardt a testé Sentia. Ce qui a été modifié ensuite : la hiérarchie visuelle (retravaillée, avec une seule typographie), la place des boutons (le + dans la barre du bas ; favoris et recherche d'un côté de l'île dynamique, le logo de l'autre, à sa hauteur) et les nombres d'actualités en pastille. Détail dans `TESTS.md`.
 
 ## Journal IA
 
