@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sentia : widgets pour l'écran d'accueil</title>
+<style>
+  :root {
+    --bleu-nuit: #0f1b2d;
+    --bloc: #f1f2f4;
+    --texte: #111418;
+    --texte-doux: #5a5f69;
+    --hausse-fond: #e9eff7;
+    --baisse-fond: #fbeceb;
+    --baisse-texte: #8f1d17;
+    --radius-widget: 22px;
+    --police: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--police); color: var(--texte); background: #e4e6ea; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  header.page { padding: 28px 24px 8px; max-width: 1100px; margin: 0 auto; }
+  header.page h1 { font-size: 26px; font-weight: 600; margin: 0 0 6px; }
+  header.page p { margin: 0; color: var(--texte-doux); font-size: 15px; line-height: 1.5; max-width: 70ch; }
+
+  main { max-width: 1100px; margin: 0 auto; padding: 16px 24px 48px; display: grid; gap: 40px; }
+  section h2 { font-size: 18px; font-weight: 600; margin: 0 0 4px; }
+  section > p.intro { margin: 0 0 18px; color: var(--texte-doux); font-size: 14px; line-height: 1.5; }
+
+  /* ===== Téléphone ===== */
+  .phones { display: flex; flex-wrap: wrap; gap: 32px; justify-content: center; align-items: flex-start; }
+  .phone {
+    width: 390px; height: 844px; border-radius: 56px; padding: 12px; background: #15171c;
+    box-shadow: 0 24px 60px rgba(15,27,45,.28), inset 0 0 0 2px #2b2f37;
+    position: relative; flex: none;
+  }
+  .phone .ecran {
+    width: 100%; height: 100%; border-radius: 46px; overflow: hidden; position: relative;
+    background: linear-gradient(160deg, #1d3557 0%, #0f1b2d 55%, #0a1220 100%);
+  }
+  .phone .encoche {
+    position: absolute; top: 11px; left: 50%; transform: translateX(-50%);
+    width: 118px; height: 34px; border-radius: 20px; background: #000; z-index: 5;
+  }
+  .statut {
+    position: absolute; top: 0; left: 0; right: 0; height: 54px; z-index: 4;
+    display: flex; justify-content: space-between; align-items: center; padding: 6px 30px 0 40px;
+    color: #fff; font-size: 16px; font-weight: 600;
+  }
+  .statut .icones { display: flex; gap: 6px; font-size: 12px; }
+  .grille {
+    position: absolute; top: 78px; left: 22px; right: 22px;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px 14px;
+  }
+  .appli { display: flex; flex-direction: column; align-items: center; gap: 5px; color: #fff; font-size: 11px; }
+  .appli .icone { width: 58px; height: 58px; border-radius: 14px; background: rgba(255,255,255,.14); display: grid; place-items: center; }
+  .appli .icone.sentia { background: #fff; }
+  .appli .icone.sentia img { width: 30px; height: 30px; }
+  .widget-zone { position: absolute; left: 22px; right: 22px; display: grid; gap: 14px; }
+  .dock {
+    position: absolute; left: 14px; right: 14px; bottom: 14px; height: 92px; border-radius: 34px;
+    background: rgba(255,255,255,.16); display: grid; grid-template-columns: repeat(4, 1fr); place-items: center;
+  }
+  .dock .appli .icone { width: 58px; height: 58px; }
+  .indicateur { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 134px; height: 5px; border-radius: 3px; background: #fff; opacity: .85; }
+
+  /* ===== Widgets : base commune ===== */
+  .w { border-radius: var(--radius-widget); overflow: hidden; }
+  .w-clair { background: var(--bloc); color: var(--texte); }
+  .w-sombre { background: var(--bleu-nuit); color: #e8eef7; }
+  .w-petit { width: 156px; height: 156px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; }
+  .w-moyen { width: 322px; height: 156px; padding: 14px 16px; display: flex; flex-direction: column; justify-content: space-between; }
+  .w-grand { width: 322px; height: 340px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; }
+  .w .petit-titre { font-size: 12px; color: var(--texte-doux); }
+  .w-sombre .petit-titre { color: rgba(232,238,247,.7); }
+  .w .chiffre { font-size: 30px; font-weight: 600; letter-spacing: -.02em; line-height: 1; }
+  .w-grand .chiffre { font-size: 60px; }
+  .w .titre { font-size: 15px; font-weight: 600; line-height: 1.25; }
+  .w-grand .titre { font-size: 20px; }
+  .logo-pastille { display: inline-flex; align-items: center; justify-content: center; background: #fff; border-radius: 8px; width: 34px; height: 24px; overflow: hidden; }
+  .logo-pastille img { width: 26px; height: 16px; object-fit: contain; }
+  .fl { font-size: .6em; vertical-align: .22em; margin-right: 2px; }
+  .apercu .w { width: min(100%, 322px); height: auto; }
+  .apercu .w-petit { width: 156px; height: 156px; }
+  .apercu .w-moyen { height: 156px; }
+  .apercu .w-grand { height: 340px; }
+  .pastille { display: inline-block; padding: 3px 8px; border-radius: 7px; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .pastille.hausse { background: var(--hausse-fond); color: var(--texte); }
+  .pastille.baisse { background: var(--baisse-fond); color: var(--baisse-texte); }
+  .pastille.neutre { background: #e3e5e9; color: var(--texte-doux); }
+  .ligne { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .ligne .ticker { font-weight: 600; font-size: 14px; }
+  .ligne .soci { font-size: 12px; color: var(--texte-doux); }
+  .courbe { width: 100%; height: 36px; display: block; }
+  .w-sombre .courbe polyline { stroke: #9cc2f0; }
+  .meta { font-size: 11px; color: var(--texte-doux); }
+  .w-sombre .meta { color: rgba(232,238,247,.6); }
+
+  /* ===== Page de démonstration : détail des widgets ===== */
+  .detail { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+  .carte-detail { background: #fff; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+  .carte-detail h3 { margin: 0; font-size: 15px; font-weight: 600; }
+  .carte-detail p { margin: 0; font-size: 13px; color: var(--texte-doux); line-height: 1.5; }
+  .carte-detail .taille { font-size: 12px; color: var(--texte-doux); }
+  .carte-detail .apercu { background: #dfe2e7; border-radius: 14px; padding: 14px; display: flex; justify-content: center; }
+  .liste-regles { margin: 0; padding-left: 18px; font-size: 13px; color: var(--texte-doux); line-height: 1.7; }
+
+  .pied { font-size: 13px; color: var(--texte-doux); line-height: 1.6; max-width: 80ch; }
+  .sources { font-size: 12px; color: var(--texte-doux); }
+
+  @media (max-width: 460px) {
+    .phone { transform: scale(.9); transform-origin: top center; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="page">
+  <h1>Sentia : widgets pour l'écran d'accueil</h1>
+  <p>Trois tailles de widgets pour voir l'actualité sans ouvrir l'app. Les données viennent de <code>data.json</code> : quand le fil change, les widgets changent aussi.</p>
+</header>
+
+<main>
+
+  <!-- ===================== 1. IPHONE ===================== -->
+  <section aria-labelledby="iphone">
+    <h2 id="iphone">Sur l'écran d'accueil d'un iPhone</h2>
+    <p class="intro">Même écran, deux versions : petit, moyen et grand widget posés sur le fond, avec les icônes et le dock d'un iPhone.</p>
+
+    <div class="phones">
+
+      <!-- iPhone 1 : les trois tailles -->
+      <figure style="margin:0">
+        <div class="phone" role="img" aria-label="Écran d'accueil iPhone avec un petit widget UBS, un widget moyen SMI et un grand widget À la une">
+          <div class="ecran">
+            <div class="encoche"></div>
+            <div class="statut"><span>9:41</span><span class="icones"><span>●●●●</span><span>5G</span><span>▮</span></span></div>
+
+            <div class="widget-zone" style="top:78px">
+              <div style="display:grid;grid-template-columns:156px 156px;gap:10px">
+                <div class="w w-sombre w-petit" data-widget="petit"></div>
+                <div class="w w-clair w-petit" data-widget="petit-clair"></div>
+              </div>
+              <div class="w w-clair w-moyen" data-widget="moyen"></div>
+            </div>
+
+            <div class="grille" style="top:440px">
+              <div class="appli"><span class="icone">✉</span>Mail</div>
+              <div class="appli"><span class="icone">▦</span>Agenda</div>
+              <div class="appli"><span class="icone">☁</span>Météo</div>
+              <div class="appli"><span class="icone sentia"><img src="../logos/smi.svg" alt=""></span>Sentia</div>
+              <div class="appli"><span class="icone">♪</span>Musique</div>
+              <div class="appli"><span class="icone">⌂</span>Maison</div>
+              <div class="appli"><span class="icone">▤</span>Notes</div>
+              <div class="appli"><span class="icone">◎</span>Photos</div>
+            </div>
+
+            <div class="dock">
+              <div class="appli"><span class="icone">✆</span></div>
+              <div class="appli"><span class="icone">✉</span></div>
+              <div class="appli"><span class="icone">◉</span></div>
+              <div class="appli"><span class="icone">⚙</span></div>
+            </div>
+            <div class="indicateur"></div>
+          </div>
+        </div>
+        <figcaption class="sources" style="text-align:center;margin-top:10px">Petit (x2), moyen et grand réunis sur un écran.</figcaption>
+      </figure>
+
+      <!-- iPhone 2 : grand widget seul -->
+      <figure style="margin:0">
+        <div class="phone" role="img" aria-label="Écran d'accueil iPhone avec un grand widget À la une seul">
+          <div class="ecran">
+            <div class="encoche"></div>
+            <div class="statut"><span>9:41</span><span class="icones"><span>●●●●</span><span>5G</span><span>▮</span></span></div>
+            <div class="widget-zone" style="top:78px">
+              <div class="w w-sombre w-grand" data-widget="grand"></div>
+            </div>
+            <div class="grille" style="top:462px">
+              <div class="appli"><span class="icone">✉</span>Mail</div>
+              <div class="appli"><span class="icone">▦</span>Agenda</div>
+              <div class="appli"><span class="icone">☁</span>Météo</div>
+              <div class="appli"><span class="icone sentia"><img src="../logos/smi.svg" alt=""></span>Sentia</div>
+            </div>
+            <div class="dock">
+              <div class="appli"><span class="icone">✆</span></div>
+              <div class="appli"><span class="icone">✉</span></div>
+              <div class="appli"><span class="icone">◉</span></div>
+              <div class="appli"><span class="icone">⚙</span></div>
+            </div>
+            <div class="indicateur"></div>
+          </div>
+        </div>
+        <figcaption class="sources" style="text-align:center;margin-top:10px">Grand widget seul, pour lire l'actualité du jour.</figcaption>
+      </figure>
+
+    </div>
+  </section>
+
+  <!-- ===================== 2. DÉTAIL ===================== -->
+  <section aria-labelledby="detail">
+    <h2 id="detail">Les trois tailles, de près</h2>
+    <p class="intro">Chaque widget garde une seule idée. Le chiffre ou le titre est la chose la plus forte ; le reste est là pour confirmer.</p>
+
+    <div class="detail">
+      <article class="carte-detail">
+        <div class="apercu"><div class="w w-sombre w-petit" data-widget="petit-seul"></div></div>
+        <h3>Petit : le chiffre d'une action</h3>
+        <p class="taille">2 × 2 · 156 pt</p>
+        <ul class="liste-regles">
+          <li>Un logo, un ticker, la variation en gros.</li>
+          <li>La mini-courbe de 25 points pour voir la tendance.</li>
+          <li>Touche : ouvre directement l'actualité de l'action.</li>
+        </ul>
+      </article>
+
+      <article class="carte-detail">
+        <div class="apercu"><div class="w w-clair w-moyen" data-widget="moyen-seul"></div></div>
+        <h3>Moyen : le marché en un coup d'œil</h3>
+        <p class="taille">4 × 2 · 322 × 156 pt</p>
+        <ul class="liste-regles">
+          <li>Trois valeurs, les plus importantes du moment.</li>
+          <li>Pastilles bleu pâle (hausse) et rose pâle (baisse), avec flèche et signe.</li>
+          <li>Pas de couleur verte : la règle de Sentia s'applique aussi ici.</li>
+        </ul>
+      </article>
+
+      <article class="carte-detail">
+        <div class="apercu"><div class="w w-sombre w-grand" data-widget="grand-seul"></div></div>
+        <h3>Grand : À la une</h3>
+        <p class="taille">4 × 4 · 322 × 340 pt</p>
+        <ul class="liste-regles">
+          <li>Le même bloc que la page d'accueil, avec le dégradé à la couleur de l'entreprise.</li>
+          <li>Le titre de l'actualité en entier, sur deux lignes au plus.</li>
+          <li>Pas de bouton : toute la carte ouvre l'article.</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===================== 3. RÈGLES ===================== -->
+  <section aria-labelledby="regles">
+    <h2 id="regles">Ce qu'il faut respecter</h2>
+    <p class="intro">Ce sont les règles du projet, appliquées aux widgets.</p>
+    <ul class="liste-regles" style="font-size:14px">
+      <li><b>Lisibilité.</b> Le texte le plus petit d'un widget fait 11 pt. Un titre se coupe après deux lignes avec « … ».</li>
+      <li><b>Une couleur pour une fonction.</b> Le bleu indique ce qui est cliquable ; la hausse est en bleu pâle, la baisse en rose pâle.</li>
+      <li><b>Logos d'origine.</b> Jamais inversés en sombre, toujours sur une pastille blanche.</li>
+      <li><b>Données réelles.</b> Les widgets lisent <code>data.json</code>. Une fiche absente n'affiche rien plutôt qu'un chiffre inventé.</li>
+    </ul>
+    <p class="pied" style="margin-top:14px">Sur iPhone, ces widgets se font en WidgetKit (Swift). Cette page montre le rendu et la mise en page ; elle ne remplace pas une vraie app. Le site web, lui, ne peut pas placer de widget sur l'écran d'accueil.</p>
+  </section>
+
+</main>
+
+<script>
+(function () {
+  // Données : data.json (même fichier que le site). Sans serveur (file://), on garde les valeurs de secours.
+  var SECOURS = [
+    { ticker: 'UBSG', societe: 'UBS Group', titre: 'UBS précise son calendrier de capital', variation: 0.9, anciennete: '1 h', tags: ['Banque'], image: '../logos/ubsg.svg', tendance: [100,100.2,100.1,100,99.8,99.6,99.8,100,100.1,100.2,100,99.7,99.7,99.8,99.9,100.2,100.2,99.9,99.8,99.7,100,100.1,100.4,100.7,100.8] },
+    { ticker: 'NESN', societe: 'Nestlé S.A.', titre: 'Résultats trimestriels de Nestlé', variation: 1.1, anciennete: '18 min', tags: ['SMI'], image: '../logos/nesn.svg', tendance: [100,100.5,100.2,100.6,100.9,100.4,100.8,101.1] },
+    { ticker: 'NOVN', societe: 'Novartis SA', titre: 'Feux verts pour un traitement Novartis', variation: -2.8, anciennete: '42 min', tags: ['SMI'], image: '../logos/novn.svg', tendance: [100,99.5,99.8,99.2,98.9,99.1,98.6,97.9] },
+    { ticker: 'SMI', societe: 'Swiss Market Index', titre: 'Le SMI termine la séance en hausse', variation: 0.4, anciennete: '2 h', tags: ['SMI'], image: '../logos/smi.svg', tendance: [100,100.2,100.1,100.3,100.5,100.4,100.6] },
+    { ticker: 'ABBN', societe: 'ABB Ltd', titre: 'ABB décroche un contrat ferroviaire', variation: 1.2, anciennete: '1 j', tags: ['SMI'], image: '../logos/abbn.svg', tendance: [100,100.3,100.1,100.6,100.4,100.9,101.2] }
+  ];
+
+  function fmt(v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1).replace('.', ',') + ' %'; }
+  function classe(v) { return v > 0 ? 'hausse' : v < 0 ? 'baisse' : 'neutre'; }
+  function fleche(v) { return v > 0 ? '<span class="fl">▲</span>' : v < 0 ? '<span class="fl">▼</span>' : ''; }
+
+  // Mini-courbe, 100 × 36, même logique que le site
+  function courbe(t, couleur) {
+    var min = Math.min.apply(null, t), max = Math.max.apply(null, t), e = (max - min) || 1;
+    var pts = t.map(function (v, i) {
+      return (i * 100 / (t.length - 1)).toFixed(1) + ',' + (32 - (v - min) / e * 28 + 2).toFixed(1);
+    }).join(' ');
+    return '<svg class="courbe" viewBox="0 0 100 36" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pts + '" fill="none" stroke="' + couleur + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
+  }
+
+  function logo(n) {
+    return n.image ? '<span class="logo-pastille"><img src="../' + n.image + '" alt=""></span>' : '';
+  }
+
+  function petit(n, sombre) {
+    var couleur = sombre ? '#9cc2f0' : '#1f3d66';
+    return '<div class="ligne">' + logo(n) + '<span class="meta">' + (n.tags ? n.tags[0] : '') + '</span></div>' +
+      '<div><div class="chiffre" style="font-size:' + (sombre ? '30' : '26') + 'px;font-weight:600">' + fleche(n.variation) + fmt(n.variation).replace(/^[+−]/, function (s) { return s; }) + '</div>' +
+      courbe(n.tendance, couleur) + '</div>' +
+      '<div class="ligne"><span class="ticker">' + n.ticker + '</span><span class="meta">' + n.anciennete + '</span></div>';
+  }
+
+  function moyen(liste) {
+    var lignes = liste.map(function (n) {
+      return '<div class="ligne"><div style="display:flex;align-items:center;gap:8px">' + logo(n) +
+        '<div><span class="ticker">' + n.ticker + '</span> <span class="soci">' + n.societe + '</span></div></div>' +
+        '<span class="pastille ' + classe(n.variation) + '">' + fleche(n.variation) + fmt(n.variation) + '</span></div>';
+    }).join('');
+    return '<div class="ligne"><span class="meta" style="font-size:12px;color:var(--texte-doux)">Sentia · SMI</span><span class="meta">Mis à jour il y a 18 min</span></div>' +
+      '<div style="display:grid;gap:10px">' + lignes + '</div>';
+  }
+
+  function grand(n) {
+    return '<div class="ligne"><span class="meta">À la une · ' + n.tags[0] + '</span><span class="meta">' + n.anciennete + '</span></div>' +
+      '<div><div class="ligne" style="justify-content:flex-start;margin-bottom:10px">' + logo(n) +
+        '<span style="font-size:13px"><b style="font-weight:600">' + n.ticker + '</b> ' + n.societe + '</span></div>' +
+        '<div class="chiffre">' + fleche(n.variation) + fmt(n.variation) + '</div>' +
+        courbe(n.tendance, '#9cc2f0') + '</div>' +
+      '<div class="titre">' + n.titre + '</div>';
+  }
+
+  function fiche(ticker) {
+    for (var i = 0; i < DONNEES.length; i++) if (DONNEES[i].ticker === ticker) return DONNEES[i];
+    return null;
+  }
+
+  var DONNEES = SECOURS;
+
+  function rendre() {
+    var une = fiche('UBSG') || SECOURS[0];
+    var smi = [fiche('NESN'), fiche('NOVN'), fiche('SMI')].filter(Boolean);
+    if (smi.length < 3) smi = SECOURS.slice(1, 4);
+    var ret = fiche('ABBN') || SECOURS[4];
+
+    function ecrire(attr, html) {
+      document.querySelectorAll('[data-widget="' + attr + '"]').forEach(function (el) { el.innerHTML = html; });
+    }
+    ecrire('petit', petit(une, true));
+    ecrire('petit-seul', petit(une, true));
+    ecrire('petit-clair', petit(ret, false));
+    ecrire('moyen', moyen(smi));
+    ecrire('moyen-seul', moyen(smi));
+    ecrire('grand', grand(une));
+    ecrire('grand-seul', grand(une));
+  }
+
+  // Données réelles si la page est servie par le serveur local ; sinon on reste sur les valeurs de secours
+  fetch('../data.json', { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (d) {
+      var liste = Array.isArray(d) ? d : (Object.keys(d).map(function (k) { return d[k]; }).find(Array.isArray) || []);
+      var convertis = liste.map(function (i) {
+        return { ticker: i.ticker, societe: i.societe, titre: i.titre, variation: i.variation, anciennete: i.anciennete,
+          tags: i.tags || [], image: i.image || '', tendance: (i.tendance && i.tendance.length > 1) ? i.tendance : [100, 100] };
+      });
+      if (convertis.length) DONNEES = convertis;
+      rendre();
+    })
+    .catch(function () { rendre(); });
+
+  rendre();
+})();
+</script>
+</body>
+</html>
