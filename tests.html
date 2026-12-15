@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tests de Sentia</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 760px; margin: 32px auto; padding: 0 16px; color: #111; }
+    h1 { font-size: 24px; } button { font: inherit; padding: 10px 18px; border-radius: 999px; border: 0; background: #111; color: #fff; cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; } td, th { text-align: left; padding: 10px 8px; border-bottom: 1px solid #ddd; vertical-align: top; }
+    .ok { color: #1a7f37; font-weight: 600; } .ko { color: #b3261e; font-weight: 600; }
+    iframe { position: absolute; left: -9999px; width: 375px; height: 812px; border: 0; }
+  </style>
+</head>
+<body>
+  <h1>Tests de Sentia : les 6 cas de TESTS.md</h1>
+  <p>Ouvrir cette page avec un serveur (Live Server ou <code>lancer-sentia.bat</code>), pas en double-cliquant. Chaque cas charge le site dans un cadre caché, fait les gestes puis lit le résultat.</p>
+  <button id="go">Rejouer les 6 tests</button>
+  <table><thead><tr><th>#</th><th>Cas</th><th>Résultat</th></tr></thead><tbody id="corps"></tbody></table>
+  <script>
+    const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
+    async function jusqua(test, delai = 8000) { const t0 = Date.now(); while (Date.now() - t0 < delai) { try { const v = test(); if (v) return v; } catch (e) {} await attendre(100); } return null; }
+    async function charger(adresse) {
+      document.querySelectorAll('iframe').forEach((f) => f.remove());
+      localStorage.setItem('sentia-a-onboarded', 'true');           // pas d'introduction
+      const f = document.createElement('iframe'); f.src = adresse; document.body.append(f);
+      await new Promise((r) => f.addEventListener('load', r));
+      let alertes = 0; f.contentWindow.alert = () => { alertes++; };
+      return { f, d: () => f.contentDocument, w: f.contentWindow, alertes: () => alertes };
+    }
+    async function pret(s) { return jusqua(() => s.d().querySelector('.carte-fil') && !s.d().getElementById('splash').offsetParent); }
+    async function chercher(s, texte) {
+      const bouton = [...s.d().querySelectorAll('[data-route=search]')].find((b) => b.closest('.masthead'));
+      if (!s.d().getElementById('q')) { bouton.click(); await jusqua(() => s.d().getElementById('q')); }
+      const q = s.d().getElementById('q'); q.value = texte; q.dispatchEvent(new Event('input', { bubbles: true })); await attendre(600);
+    }
+    async function ouvrirFormulaire(s) { s.d().querySelector('.tab--plus').click(); await jusqua(() => s.d().getElementById('form-proposer')); }
+    const envoyer = async (s) => { s.d().getElementById('form-proposer').requestSubmit(); await attendre(300); };
+    const $ = (s, id) => s.d().getElementById(id);
+
+    const cas = [
+      ['Recherche « Nestlé »', async () => { const s = await charger('index.html'); await pret(s); await chercher(s, 'Nestlé');
+        const n = s.d().querySelectorAll('#results .carte-fil').length; return [n === 1, n + ' carte(s)']; }],
+      ['Recherche « zzzqx » (rien trouvé)', async () => { const s = await charger('index.html'); await pret(s); await chercher(s, 'zzzqx');
+        const v = s.d().querySelector('.empty'); return [!!v && /Aucun résultat/.test(v.textContent), v ? 'message : ' + v.querySelector('h2').textContent : 'pas de message']; }],
+      ['Formulaire vide : messages dans #erreurs, pas de alert', async () => { const s = await charger('index.html'); await pret(s); await ouvrirFormulaire(s); await envoyer(s);
+        const n = $(s, 'erreurs').querySelectorAll('li').length; return [n >= 2 && s.alertes() === 0, n + ' message(s), ' + s.alertes() + ' alert']; }],
+      ['Titre de 39 caractères, puis variation « 25 »', async () => { const s = await charger('index.html'); await pret(s); await ouvrirFormulaire(s);
+        $(s, 'champ-titre').value = 'x'.repeat(39); $(s, 'champ-valeur').value = '25'; await envoyer(s);
+        const t = $(s, 'erreurs').innerText; return [/trop long/.test(t) && /entre −20 et \+20/.test(t), t.replace(/\n/g, ' / ')]; }],
+      ['Formulaire valide : la page se ferme', async () => { const s = await charger('index.html'); await pret(s); await ouvrirFormulaire(s);
+        $(s, 'champ-secteur').value = 'Tech'; $(s, 'champ-impact').value = 'hausse'; $(s, 'champ-titre').value = 'Swisscom étend son réseau'; $(s, 'champ-valeur').value = '1,5';
+        $(s, 'champ-source').value = 'Communiqué'; $(s, 'champ-contenu').value = 'Le groupe accélère son déploiement.';
+        $(s, 'champ-societe').click(); await attendre(200); s.d().querySelector('.liste__option').click(); await envoyer(s);
+        const ferme = await jusqua(() => !s.d().getElementById('form-proposer'), 3000); return [!!ferme, ferme ? 'formulaire fermé' : 'formulaire encore ouvert : ' + $(s, 'erreurs').innerText]; }],
+      ['data.json absent : message et bouton Réessayer', async () => { const s = await charger('index.html?donnees=absent.json');
+        const v = await jusqua(() => s.d().querySelector('[data-action=recharger]'), 9000); return [!!v, v ? 'message : ' + s.d().querySelector('.empty__title, h2')?.textContent : 'pas de message d’erreur']; }]
+    ];
+    document.getElementById('go').addEventListener('click', async () => {
+      const corps = document.getElementById('corps'); corps.innerHTML = '';
+      for (let i = 0; i < cas.length; i++) {
+        const tr = document.createElement('tr'); tr.innerHTML = '<td>' + (i + 1) + '</td><td>' + cas[i][0] + '</td><td>…</td>'; corps.append(tr);
+        try { const [ok, detail] = await cas[i][1](); tr.cells[2].innerHTML = '<span class="' + (ok ? 'ok">✔ ' : 'ko">✘ ') + '</span>' + detail.replace(/</g, '&lt;'); }
+        catch (e) { tr.cells[2].innerHTML = '<span class="ko">✘ erreur</span> ' + e.message; }
+      }
+      document.querySelectorAll('iframe').forEach((f) => f.remove());
+    });
+  </script>
+</body>
+</html>

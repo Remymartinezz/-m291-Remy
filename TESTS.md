@@ -11,6 +11,8 @@
 | 5 | Formulaire valide | la feuille se ferme, message de confirmation | ✔ |
 | 6 | `data.json` absent | message « Le fil n'est pas disponible » et bouton Réessayer | ✔ |
 
+Pour les rejouer d'un clic : ouvrir `tests.html` avec un serveur (Live Server ou `lancer-sentia.bat`), puis « Rejouer les 6 tests ». Résultat du 15 décembre 2026 : les 6 cas passent.
+
 Aussi vérifié : aucune erreur dans la console, aucune requête en 404, pas de défilement de côté à 375 px.
 
 ## 2. Test croisé reçu d'un·e camarade

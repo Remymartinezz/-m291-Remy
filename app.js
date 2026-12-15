@@ -54,7 +54,7 @@
     const controleur = new AbortController();
     const minuterie = setTimeout(() => controleur.abort(), DELAI_MAX_MS);
     try {
-      const reponse = await fetch('data.json', { signal: controleur.signal });
+      const reponse = await fetch(new URLSearchParams(location.search).get('donnees') || 'data.json', { signal: controleur.signal });   // ?donnees=… sert aux tests (fichier absent)
       if (!reponse.ok) throw new Error('Erreur réseau : code HTTP ' + reponse.status);
       const donnees = await reponse.json();
       return Array.isArray(donnees) ? donnees.map(versFiche) : [];
@@ -275,7 +275,16 @@
     const ecartJours = (n) => Math.round((ref - new Date(n.dateIso)) / 86400000);
     const reste = list.slice();
     // À la une : l'actualité la plus importante pour l'utilisateur (ordre « pertinence puis date »)
-    const unes = reste.splice(0, reste.length > 4 ? 3 : 1);   // chaque filtre a ses 3 actualités en tête
+    let unes = reste.splice(0, reste.length > 4 ? 3 : 1);   // chaque filtre a ses 3 actualités en tête
+    // Swisscom est toujours la carte du milieu du carrousel, quand le filtre l'affiche
+    if (unes.length === 3) {
+      const sw = unes.find((n) => n.ticker === 'SCMN') || reste.find((n) => n.ticker === 'SCMN');
+      if (sw) {
+        const autres = unes.filter((n) => n !== sw);
+        unes = [autres[0], sw, autres[1]];
+        const k = reste.indexOf(sw); if (k > -1) reste.splice(k, 1);
+      }
+    }
     const periodes = [
       { titre: 'Aujourd’hui', fiches: reste.filter((n) => ecartJours(n) === 0), rendu: (l) => '<ul class="feed">' + l.map((n) => card(n)).join('') + '</ul>' },
       { titre: 'Hier', fiches: reste.filter((n) => ecartJours(n) === 1), rendu: (l) => '<ul class="feed">' + l.map((n) => card(n)).join('') + '</ul>' },
@@ -1124,6 +1133,39 @@
     }                                                             // sinon : les lettres restent visibles
   }, true);
 })();
+// Glisser à la souris (ordinateur) : carrousel « À la une » et barre de filtres défilent comme au doigt
+(function () {
+  let el = null, x0 = 0, s0 = 0, deplace = false;
+  document.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    el = e.target.closest && e.target.closest('.carrousel__piste, .filters');
+    if (!el) return;
+    x0 = e.clientX; s0 = el.scrollLeft; deplace = false;
+  });
+  document.addEventListener('pointermove', (e) => {
+    if (!el) return;
+    const dx = e.clientX - x0;
+    if (!deplace && Math.abs(dx) > 5) { deplace = true; el.style.scrollSnapType = 'none'; el.classList.add('glisse'); }
+    if (deplace) el.scrollLeft = s0 - dx;
+  });
+  function fin() {
+    if (!el) return;
+    const piste = el, avait = deplace;
+    el = null;
+    piste.classList.remove('glisse');
+    if (avait) {
+      piste.style.scrollSnapType = '';
+      if (piste.classList.contains('carrousel__piste')) {    // on termine sur la carte la plus proche
+        piste.scrollTo({ left: Math.round(piste.scrollLeft / piste.clientWidth) * piste.clientWidth, behavior: 'smooth' });
+      }
+    }
+  }
+  document.addEventListener('pointerup', fin);
+  document.addEventListener('pointercancel', fin);
+  // Un glissé ne doit pas ouvrir la carte sous la souris
+  document.addEventListener('click', (e) => { if (deplace) { e.stopPropagation(); e.preventDefault(); deplace = false; } }, true);
+})();
+
 // Carrousel « À la une » : le point actif suit la carte visible
 document.addEventListener('scroll', (e) => {
   const piste = e.target;

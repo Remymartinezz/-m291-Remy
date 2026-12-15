@@ -2251,3 +2251,8 @@ body.solo .comparateur { display: none; }
   .panneau__btn:hover { filter: brightness(.95); }
   .panneau__btn:focus-visible, .comparateur__btn:focus-visible { outline: 2px solid var(--color-text); outline-offset: 2px; }
 }
+
+/* Glisser à la souris : curseur main, pas de sélection de texte ni d'image fantôme */
+.carrousel__piste, .filters { cursor: grab; }
+.glisse, .glisse * { cursor: grabbing !important; user-select: none; -webkit-user-select: none; }
+.carrousel__piste img, .filters img { -webkit-user-drag: none; user-drag: none; }
