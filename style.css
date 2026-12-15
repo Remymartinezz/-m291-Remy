@@ -1677,7 +1677,7 @@ html[data-version="apres"] .une,
 html[data-version="apres"] .une:hover,
 html[data-version="apres"][data-theme="dark"] .une,
 html[data-version="apres"][data-theme="dark"] .une:hover {
-  border-radius: 38px;
+  border-radius: 0;
   background: linear-gradient(180deg, #ffffff 0%, color-mix(in srgb, var(--marque, #888) 22%, #c9ccd2) 100%);
   padding-top: 64px;
 }
@@ -2025,4 +2025,186 @@ html[data-version="apres"] .sheet-full__foot .btn { padding-top: 13px; padding-b
 #erreurs li::marker { content: "⚠ "; }
 .form .btn { margin-top: var(--space-1); }
 
-.proposer { margin: 0 0 var(--space-2); }
+
+/* ==========================================================================
+   ÉCRAN D'ACCUEIL (splash) ET ONBOARDING : même langage que le reste
+   noir pur au lancement, plein écran, grand titre à gauche, blocs doux, un seul bouton plein.
+   ========================================================================== */
+html[data-version="apres"] .splash { background: #000; color: #f4f4f5; align-items: flex-start; justify-content: flex-end; padding: 0 28px 120px; }
+html[data-version="apres"] .splash .brand__mark { width: 64px !important; height: auto; color: #f4f4f5; margin-bottom: 22px; }
+html[data-version="apres"] .splash .brand__mark path { stroke: none; }
+html[data-version="apres"] .splash__brand { font-family: inherit; font-size: 34px; font-weight: 500; letter-spacing: -.02em; margin: 0; color: #fff; }
+html[data-version="apres"] .splash__tag { font-family: inherit; font-style: normal; font-size: 15px; color: #a1a1aa; margin-top: 6px; }
+html[data-version="apres"] .splash__status { position: absolute; left: 28px; right: 28px; bottom: 56px; text-align: left; }
+html[data-version="apres"] .splash__status p { font-size: 13px; letter-spacing: 0; text-transform: none; color: #a1a1aa; margin-bottom: 10px; }
+html[data-version="apres"] .splash .progress { height: 2px; background: #26262a; }
+html[data-version="apres"] .splash .progress i { background: #f4f4f5; }
+
+html[data-version="apres"] #layer-onboarding { background: var(--color-bg); backdrop-filter: none; }
+html[data-version="apres"] .onb {
+  position: absolute; inset: 0; left: 0; right: 0; top: 0; bottom: 0; border: 0; border-radius: 0; background: var(--color-bg);
+  padding: calc(64px + env(safe-area-inset-top, 0px)) 24px 30px;
+}
+html[data-version="apres"] .onb__title { font-size: 30px; line-height: 1.1; font-weight: 500; letter-spacing: -.02em; margin: 0 0 18px; text-wrap: balance; }
+html[data-version="apres"] .onb__lead { font-family: inherit; font-size: 17px; line-height: 1.4; color: var(--color-text); margin: 0 0 14px; }
+html[data-version="apres"] .onb .sheet__lead { font-size: 15px; line-height: 1.5; color: var(--color-text-muted); margin: 0 0 18px; }
+html[data-version="apres"] .onb__lignes { margin-top: 28px; }
+html[data-version="apres"] .onb__foot { align-items: stretch; gap: 14px; padding-top: 16px; }
+html[data-version="apres"] .onb__foot .btn { background: var(--color-text); color: var(--color-bg); border: 0; box-shadow: none; border-radius: 999px; min-height: 52px; }
+html[data-version="apres"] .onb__foot .btn:disabled { opacity: .4; }
+html[data-version="apres"] .onb__foot .sheet__cancel { color: var(--color-text-muted); }
+html[data-version="apres"] .onb__foot .dots { justify-content: center; }
+html[data-version="apres"] .dots span { width: 6px; height: 6px; border-radius: 50%; background: var(--color-hairline); }
+html[data-version="apres"] .dots span[aria-current="true"] { width: 18px; border-radius: 3px; background: var(--color-text); }
+
+/* choix des catégories : blocs doux, comme les cartes ; coché = plein */
+html[data-version="apres"] .checks { display: grid; gap: 10px; margin-top: 8px; }
+html[data-version="apres"] .check { border: 0; border-radius: 18px; background: var(--bloc); min-height: 54px; padding: 0 18px; font-family: inherit; font-size: 15px; font-weight: 500; color: var(--color-text); }
+html[data-version="apres"] .check[aria-checked="true"] { background: var(--color-text); color: var(--color-bg); }
+html[data-version="apres"] .check__box { border: 1.5px solid currentColor; border-radius: 50%; width: 22px; height: 22px; }
+html[data-version="apres"] .check[aria-checked="true"] .check__box { background: var(--color-bg); border-color: var(--color-bg); }
+html[data-version="apres"] .check[aria-checked="true"] .check__box svg { stroke: var(--color-text); }
+html[data-version="apres"] .onb .link-btn { color: var(--color-text); text-decoration: underline; text-underline-offset: 3px; margin-top: 14px; }
+
+/* En-tête à la hauteur de l'île dynamique (île : 11 à 43 px) : logo à gauche, favoris et recherche à droite */
+@media (min-width: 481px) {
+  html[data-version="apres"] .masthead,
+  html[data-version="apres"][data-route="home"] .masthead,
+  html.is-scrolled[data-version="apres"][data-route="home"] .masthead { padding-top: 7px; }
+}
+@media (max-width: 480px) {
+  html[data-version="apres"] .masthead { padding-top: calc(10px + env(safe-area-inset-top, 0px)); }
+  html[data-version="apres"][data-route="home"] .masthead { padding-top: calc(14px + env(safe-area-inset-top, 0px)); }
+}
+
+/* Nombre d'actualités : pastille de notification, à droite du titre, sans croix */
+html[data-version="apres"] .periode__titre span {
+  margin-left: auto; min-width: 22px; height: 22px; padding: 0 7px; border-radius: 11px;
+  display: grid; place-items: center; font-size: 12px; font-weight: 600; line-height: 1;
+  background: var(--color-text); color: var(--color-bg);
+}
+
+/* L'âge de l'actualité se place au-dessus de la variation, côté chiffre */
+html[data-version="apres"] .carte-fil__chiffre { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+html[data-version="apres"] .carte-fil__age { font-size: 12px; color: var(--color-text-muted); line-height: 1; }
+
+/* Le bouton « Proposer » n'existe que dans la version Après */
+html[data-version="avant"] .tab--plus { display: none; }
+
+/* « 27 résultats » : un peu plus petit, et de l'air avant la première carte */
+html[data-version="apres"] .result-count { font-size: 13px; letter-spacing: 0; text-transform: none; font-weight: 500; margin: 16px 0 14px; }
+html[data-version="apres"] .searchbar + .filters { margin-bottom: 0; }
+
+/* Nom de la société : toujours sur une seule ligne, un peu plus petit */
+html[data-version="apres"] .carte-fil__qui b { font-size: 13px; white-space: nowrap; }
+
+/* « Proposer une actualité » : une vraie page, plein écran, sous l'île dynamique */
+.sheet--page {
+  top: 0; border-radius: 0; box-shadow: none; overflow-y: auto; scrollbar-width: none;
+  padding: 64px var(--gutter) 40px; animation: fade var(--t-med);
+}
+.sheet--page .sheet__title { font-size: 28px; margin: 18px 0 22px; }
+.page__retour { position: absolute; top: 14px; right: 18px; }
+.form input[type="range"] { padding: 0; min-height: 36px; accent-color: var(--color-text); }
+.form output { font-weight: 600; }
+.form textarea { resize: none; }
+@media (min-width: 481px) { .sheet--page { padding-top: 64px; } .page__retour { top: 54px; } }
+
+/* Formulaire : même langage que le reste (blocs doux, pas de contours, bouton plein arrondi) */
+html[data-version="apres"] .sheet--page { background: var(--color-bg); }
+html[data-version="apres"] .sheet--page .sheet__title { font-family: inherit; font-size: 30px; font-weight: 500; letter-spacing: -.02em; margin: 14px 0 22px; }
+html[data-version="apres"] .form { gap: 6px; }
+html[data-version="apres"] .form label { font-size: 13px; font-weight: 500; color: var(--color-text-muted); margin-top: 12px; }
+html[data-version="apres"] .form input:not([type="range"]), html[data-version="apres"] .form textarea, html[data-version="apres"] .form select {
+  background: var(--bloc); border: 0; border-radius: 16px; min-height: 50px; padding: 0 16px; font-family: inherit; font-size: 15px; color: var(--color-text);
+}
+html[data-version="apres"] .form textarea { padding: 14px 16px; line-height: 1.45; }
+html[data-version="apres"] .form select { appearance: none; -webkit-appearance: none; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: calc(100% - 22px) 22px, calc(100% - 16px) 22px; background-size: 6px 6px; background-repeat: no-repeat; padding-right: 36px; }
+html[data-version="apres"] .form [aria-invalid="true"] { border: 0; box-shadow: inset 0 0 0 2px var(--color-down, #b3261e); }
+html[data-version="apres"] .form input:focus-visible, html[data-version="apres"] .form textarea:focus-visible, html[data-version="apres"] .form select:focus-visible { outline: 2px solid var(--color-text); outline-offset: 2px; }
+html[data-version="apres"] .form output { color: var(--color-text); font-weight: 600; }
+/* curseur : piste douce, rond plein */
+html[data-version="apres"] .form input[type="range"] { -webkit-appearance: none; appearance: none; background: transparent; height: 36px; padding: 0; }
+html[data-version="apres"] .form input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--bloc); }
+html[data-version="apres"] .form input[type="range"]::-moz-range-track { height: 6px; border-radius: 3px; background: var(--bloc); }
+html[data-version="apres"] .form input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -10px; border-radius: 50%; background: var(--color-text); border: 3px solid var(--color-bg); box-shadow: 0 0 0 1px var(--bloc); }
+html[data-version="apres"] .form input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: var(--color-text); border: 3px solid var(--color-bg); }
+.form__echelle { display: flex; justify-content: space-between; font-size: 12px; color: var(--color-text-muted); margin-top: -4px; }
+html[data-version="apres"] .form .btn { background: var(--color-text); color: var(--color-bg); border: 0; box-shadow: none; border-radius: 999px; min-height: 52px; margin-top: 18px; }
+html[data-version="apres"] .form .btn--ghost { background: transparent; color: var(--color-text-muted); margin-top: 0; }
+html[data-version="apres"] #erreurs { background: var(--bloc); border-radius: 16px; padding: 12px 16px; margin-top: 12px; font-size: 14px; }
+html[data-version="apres"] #erreurs:empty { display: none; }
+html[data-version="apres"] .page__retour { background: var(--bloc); border-radius: 50%; }
+html[data-version="apres"] .form input[type="range"] { border: 0; border-radius: 0; box-shadow: none; min-height: 36px; }
+
+/* Croix tout en haut de l'écran, à la hauteur de l'île dynamique */
+.page__retour, html[data-version="apres"] .page__retour { top: 6px; right: 16px; }
+@media (max-width: 480px) { .page__retour, html[data-version="apres"] .page__retour { top: calc(6px + env(safe-area-inset-top, 0px)); } }
+
+/* Curseur : un trait tous les 5 % (8 intervalles de 5 entre −20 et +20) */
+.form__traits {
+  height: 8px; margin: -6px 13px 0; border-right: 1px solid var(--color-text-muted); border-left: 1px solid var(--color-text-muted);
+  background: repeating-linear-gradient(to right, var(--color-text-muted) 0 1px, transparent 1px 12.5%);
+  background-size: calc(100% - 1px) 100%; background-repeat: no-repeat; opacity: .55;
+}
+.form__echelle { padding: 0 6px; margin-top: 2px; }
+
+/* Sujet et impact côte à côte, en premier ; variation = un seul bloc (libellé + valeur, curseur, traits) */
+.form__duo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.form__duo > div { display: grid; gap: 6px; min-width: 0; align-content: start; }
+.form__duo select { width: 100%; min-width: 0; }
+html[data-version="apres"] .form__bloc { background: var(--bloc); border-radius: 16px; padding: 12px 16px 12px; margin-top: 12px; }
+html[data-version="apres"] .form__ligne { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+html[data-version="apres"] .form__ligne label { margin: 0; }
+html[data-version="apres"] .form__bloc input#champ-valeur { background: transparent; min-height: 36px; width: 96px; padding: 0; text-align: right; font-size: 17px; font-weight: 600; box-shadow: none; }
+html[data-version="apres"] .form__bloc input#champ-valeur[aria-invalid="true"] { box-shadow: none; color: var(--color-down, #b3261e); }
+html[data-version="apres"] .form__bloc input[type="range"] { width: 100%; }
+html[data-version="apres"] .form__bloc .form__traits { margin-inline: 13px; }
+html[data-version="apres"] .form__bloc .form__echelle { padding: 0 4px; margin-bottom: 2px; }
+html[data-version="apres"] .form__bloc input[type="range"]::-webkit-slider-runnable-track { background: var(--color-bg); }
+html[data-version="apres"] .form__bloc input[type="range"]::-moz-range-track { background: var(--color-bg); }
+html[data-version="apres"] .form__duo select { font-size: 14px; padding-left: 14px; padding-right: 30px; background-position: calc(100% - 18px) 22px, calc(100% - 12px) 22px; }
+
+/* Variation : le libellé est sur le fond (comme les autres champs), le bloc moins haut */
+html[data-version="apres"] .form__bloc { margin-top: 0; padding: 6px 16px 8px; }
+html[data-version="apres"] .form__ligne { justify-content: flex-start; }
+html[data-version="apres"] .form__bloc input#champ-valeur { text-align: left; width: 100%; }
+
+/* Entreprise : le logo choisi apparaît dans le champ, sur une pastille blanche (couleurs d'origine) */
+.form__societe { position: relative; }
+.form__societe select { width: 100%; }
+.form__logo { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; border-radius: 50%; background: #fff; display: grid; place-items: center; overflow: hidden; pointer-events: none; z-index: 1; }
+.form__logo[hidden] { display: none; }
+.form__logo img { width: 22px; height: 22px; object-fit: contain; }
+.form__logo span { font-size: 11px; font-weight: 600; color: #111; }
+html[data-version="apres"] .form__societe select.a-logo { padding-left: 52px; }
+
+/* Liste d'entreprises avec logos */
+.liste { position: relative; }
+.liste__bouton { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; cursor: pointer; }
+html[data-version="apres"] .liste__bouton {
+  background: var(--bloc); border: 0; border-radius: 16px; min-height: 50px; padding: 0 36px 0 14px; font-family: inherit; font-size: 15px; color: var(--color-text);
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - 22px) 22px, calc(100% - 16px) 22px; background-size: 6px 6px; background-repeat: no-repeat;
+}
+html[data-version="apres"] .liste__bouton[aria-invalid="true"] { box-shadow: inset 0 0 0 2px var(--color-down, #b3261e); }
+html[data-version="apres"] .liste__bouton:focus-visible { outline: 2px solid var(--color-text); outline-offset: 2px; }
+.liste__texte { min-width: 0; }
+.liste__choix { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 5; max-height: 260px; overflow-y: auto; margin: 0; padding: 6px; list-style: none; border-radius: 16px; background: var(--color-bg); box-shadow: 0 0 0 1px var(--color-border), 0 14px 32px rgba(0,0,0,.45); scrollbar-width: thin; }
+.liste__choix[hidden] { display: none; }
+.liste__option { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 46px; padding: 0 10px; border: 0; border-radius: 12px; background: transparent; font: inherit; font-size: 15px; color: var(--color-text); text-align: left; cursor: pointer; }
+.liste__option:hover, .liste__option:focus-visible { background: var(--bloc, rgba(127,127,127,.15)); outline: 0; }
+.liste .form__logo { position: static; transform: none; flex: none; pointer-events: none; }
+.liste .form__logo[hidden] { display: none; }
+
+/* Carte « À la une » : droite en haut (collée au bord de l'écran), arrondie seulement en bas */
+html[data-version="apres"] .carrousel__piste { border-radius: 0 0 38px 38px; clip-path: inset(0 round 0 0 38px 38px); }
+html[data-version="apres"] .carrousel__piste .une, html[data-version="apres"] .carrousel .une { border-top-left-radius: 0; border-top-right-radius: 0; }
+
+/* Thème sombre : les barres de défilement, listes et champs du navigateur passent en sombre */
+html[data-theme="dark"] { color-scheme: dark; }
+html[data-theme="light"] { color-scheme: light; }
+
+/* Les pages du carrousel sont droites : seul le cadre du carrousel est arrondi (en bas), il ne bouge pas quand on change de carte */
+html[data-version="apres"] .carrousel__page, html[data-version="apres"] .carrousel__page .une { border-radius: 0; }
+.carrousel__page { scroll-snap-stop: always; }

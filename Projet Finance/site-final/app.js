@@ -101,6 +101,7 @@
   /* 3. ICÔNES (SVG en ligne, trait fin) ----------------------------------- */
   const P = {
     bookmark: '<path d="M6 3.5h12v17l-6-4.5-6 4.5z"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
     search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
     home: '<path d="M4 10.5L12 4l8 6.5V20H4z"/><path d="M10 20v-5h4v5"/>',
     bell: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
@@ -191,8 +192,8 @@
     const quoi = alerte && n.urgent ? 'Urgent' : n.cats[0];
     return '<li' + (alerte && n.unread ? ' class="notif notif--unread"' : '') + '><button class="card carte-fil" data-action="open" data-id="' + n.id + '">' +
       '<span class="carte-fil__tete' + (n.image ? '' : ' carte-fil__tete--sans') + '">' + (n.image ? pastille(n) : '') +
-        '<span class="carte-fil__qui"><b>' + n.company + '</b><span>' + (alerte && n.urgent ? 'Urgent · ' : '') + n.age + '</span></span>' +
-        '<span class="carte-fil__chiffre">' + delta(n.change) + '</span></span>' +
+        '<span class="carte-fil__qui"><b>' + n.company + '</b></span>' +
+        '<span class="carte-fil__chiffre"><span class="carte-fil__age">' + (alerte && n.urgent ? 'Urgent · ' : '') + n.age + '</span>' + delta(n.change) + '</span></span>' +
       '<h3 class="card__title">' + marque + titreCourt(n.title) + '</h3>' +
     '</button></li>';
   }
@@ -346,7 +347,6 @@
   function viewWatchlist() {
     const list = trier(NEWS.filter((n) => state.saved.indexOf(n.id) > -1));
     return '<h1 class="section-title">Mes favoris</h1>' +
-      '<button class="btn btn--ghost proposer" data-action="proposer" aria-label="Proposer une actualité">+ Proposer une actualité</button>' +
       (list.length
         ? '<ul class="feed">' + list.map((n) => card(n)).join('') + '</ul>'
         : emptyBlock('Rien à lire plus tard', 'Enregistrez une actualité avec le signet pour la retrouver ici.', '<button class="btn" data-action="route" data-route="home">Voir le fil</button>'));
@@ -399,7 +399,9 @@
     const tab = (route, ic, label, badge, extra) =>
       '<button class="tab' + (extra ? ' tab--extra' : '') + '" data-action="route" data-route="' + route + '"' + (state.route === route ? ' aria-current="page"' : '') + '>' +
       icon(ic) + '<span class="tab__label">' + label + '</span>' + (badge ? '<span class="tab__badge">' + badge + '<span class="sr-only"> non lues</span></span>' : '') + '</button>';
-    return tab('home', 'home', 'Fil') + tab('notifs', 'bell', 'Alertes', unread) + tab('settings', 'sliders', 'Paramètres');
+    return tab('home', 'home', 'Fil') + tab('notifs', 'bell', 'Alertes', unread) +
+      '<button class="tab tab--plus" data-action="proposer">' + icon('plus') + '<span class="tab__label">Proposer</span></button>' +
+      tab('settings', 'sliders', 'Paramètres');
   }
 
   /* 5. CALQUES ------------------------------------------------------------ */
@@ -472,19 +474,43 @@
 
   // Formulaire « Proposer une actualité » (écran 3 du brief) : validé en JavaScript,
   // les erreurs s'écrivent dans la zone #erreurs, jamais dans une fenêtre alert.
+  // Pastille blanche avec le logo en couleurs d'origine (ou les initiales)
+  function logoPuce(n) {
+    return '<span class="form__logo" aria-hidden="true">' + (n.image ? '<img src="' + n.image + '" alt="" width="22" height="22">' : '<span>' + n.mono + '</span>') + '</span>';
+  }
   function proposerHtml() {
-    const secteurs = CATEGORIES.map((c) => '<option value="' + c.key + '">' + c.label + '</option>').join('');
-    return '<div class="sheet" role="dialog" aria-modal="true" aria-label="Proposer une actualité"><div class="sheet__grip"></div>' +
+    const noms = NEWS.map((n) => n.company).filter((c, i, t) => t.indexOf(c) === i).sort((x, y) => x.localeCompare(y, 'fr'));
+    const societes = noms.map((c) => {
+      const n = NEWS.find((x) => x.company === c);
+      return '<li role="option" aria-selected="false"><button type="button" class="liste__option" data-societe="' + c + '">' + logoPuce(n) + '<span>' + c + '</span></button></li>';
+    }).join('');
+    const secteurs = CATEGORIES.map((c) => '<option value="' + c.key + '">' + c.label.replace(' & Économie', '') + '</option>').join('');
+    return '<div class="sheet sheet--page" role="dialog" aria-modal="true" aria-label="Proposer une actualité">' +
+      '<button class="icon-btn page__retour" type="button" data-action="sheet-close" aria-label="Fermer">' + icon('close') + '</button>' +
       '<h2 class="sheet__title">Proposer une actualité</h2>' +
       '<form id="form-proposer" class="form" novalidate>' +
+        '<div class="form__duo">' +
+          '<div><label for="champ-secteur">Sujet</label>' +
+          '<select id="champ-secteur" name="secteur" aria-describedby="erreurs"><option value="">Choisir</option>' + secteurs + '</select>' +
+          '</div><div><label for="champ-impact">Impact</label>' +
+          '<select id="champ-impact" name="impact" aria-describedby="erreurs"><option value="">Choisir</option><option value="hausse">Hausse</option><option value="baisse">Baisse</option><option value="stable">Stable</option></select>' +
+          '</div></div>' +
+        '<label for="champ-societe">Entreprise concernée</label>' +
+        '<div class="liste" id="liste-societe">' +
+          '<button type="button" id="champ-societe" class="liste__bouton" value="" aria-haspopup="listbox" aria-expanded="false" aria-describedby="erreurs"><span class="liste__texte">Choisir une entreprise</span></button>' +
+          '<ul class="liste__choix" role="listbox" aria-label="Entreprise concernée" hidden>' + societes + '</ul></div>' +
         '<label for="champ-titre">Titre (38 caractères au plus)</label>' +
         '<input id="champ-titre" name="titre" type="text" aria-describedby="erreurs">' +
-        '<label for="champ-secteur">Sujet</label>' +
-        '<select id="champ-secteur" name="secteur" aria-describedby="erreurs"><option value="">Choisir un sujet</option>' + secteurs + '</select>' +
-        '<label for="champ-impact">Impact</label>' +
-        '<select id="champ-impact" name="impact" aria-describedby="erreurs"><option value="">Choisir un impact</option><option value="hausse">Hausse</option><option value="baisse">Baisse</option><option value="stable">Stable</option></select>' +
-        '<label for="champ-pourcent">Variation en % (de 0 à 20)</label>' +
-        '<input id="champ-pourcent" name="pourcent" type="text" inputmode="decimal" autocomplete="off" aria-describedby="erreurs">' +
+        '<label for="champ-valeur">Variation en %</label>' +
+        '<div class="form__bloc">' +
+          '<div class="form__ligne">' +
+          '<input id="champ-valeur" name="valeur" type="text" inputmode="decimal" autocomplete="off" value="0" aria-describedby="erreurs"></div>' +
+          '<input id="champ-pourcent" name="pourcent" type="range" min="-20" max="20" step="0.5" value="0" aria-label="Variation, curseur">' +
+          '<div class="form__traits" aria-hidden="true"></div>' +
+          '<div class="form__echelle" aria-hidden="true"><span>−20</span><span>−10</span><span>0</span><span>+10</span><span>+20</span></div>' +
+        '</div>' +
+        '<label for="champ-contenu">Contenu (10 à 500 caractères)</label>' +
+        '<textarea id="champ-contenu" name="contenu" rows="6" aria-describedby="erreurs"></textarea>' +
         '<label for="champ-source">Source</label>' +
         '<input id="champ-source" name="source" type="text" aria-describedby="erreurs">' +
         '<div id="erreurs" role="alert" tabindex="-1"></div>' +
@@ -499,12 +525,21 @@
     if (v.titre === '') e.push({ champ: 'champ-titre', texte: 'Écrivez un titre.' });
     else if (v.titre.length < 8) e.push({ champ: 'champ-titre', texte: 'Le titre est trop court : 8 caractères au moins (il en a ' + v.titre.length + ').' });
     else if (v.titre.length > 38) e.push({ champ: 'champ-titre', texte: 'Le titre est trop long : 38 caractères au plus (il en a ' + v.titre.length + ').' });
+    if (v.societe === '') e.push({ champ: 'champ-societe', texte: 'Choisissez l’entreprise concernée.' });
     if (v.secteur === '') e.push({ champ: 'champ-secteur', texte: 'Choisissez un sujet.' });
     if (v.impact === '') e.push({ champ: 'champ-impact', texte: 'Choisissez un impact : hausse, baisse ou stable.' });
-    const nombre = Number(v.pourcent.replace(',', '.'));
-    if (v.pourcent === '') e.push({ champ: 'champ-pourcent', texte: 'Écrivez la variation en pourcents.' });
-    else if (isNaN(nombre)) e.push({ champ: 'champ-pourcent', texte: 'La variation doit être un nombre, par exemple 1,5.' });
-    else if (nombre < 0 || nombre > 20) e.push({ champ: 'champ-pourcent', texte: 'La variation doit être comprise entre 0 et 20 %.' });
+    const variation = Number(v.valeur.replace(',', '.').replace('−', '-'));
+    if (v.valeur === '') e.push({ champ: 'champ-valeur', texte: 'Écrivez la variation en pourcents, par exemple 1,5 ou −0,8.' });
+    else if (isNaN(variation)) e.push({ champ: 'champ-valeur', texte: 'La variation doit être un nombre, par exemple 1,5 ou −0,8.' });
+    else if (variation < -20 || variation > 20) e.push({ champ: 'champ-valeur', texte: 'La variation doit être comprise entre −20 et +20 %.' });
+    else {
+    if (v.impact === 'hausse' && variation <= 0) e.push({ champ: 'champ-valeur', texte: 'Pour une hausse, poussez le curseur vers le plus (au-dessus de 0).' });
+    if (v.impact === 'baisse' && variation >= 0) e.push({ champ: 'champ-valeur', texte: 'Pour une baisse, poussez le curseur vers le moins (sous 0).' });
+    if (v.impact === 'stable' && variation !== 0) e.push({ champ: 'champ-valeur', texte: 'Pour un impact stable, remettez le curseur à 0.' });
+    }
+    if (v.contenu === '') e.push({ champ: 'champ-contenu', texte: 'Écrivez le contenu de l’actualité.' });
+    else if (v.contenu.length < 10) e.push({ champ: 'champ-contenu', texte: 'Le contenu est trop court : 10 caractères au moins (il en a ' + v.contenu.length + ').' });
+    else if (v.contenu.length > 500) e.push({ champ: 'champ-contenu', texte: 'Le contenu est trop long : 500 caractères au plus (il en a ' + v.contenu.length + ').' });
     if (v.source === '') e.push({ champ: 'champ-source', texte: 'Indiquez la source.' });
     else if (v.source.length < 3) e.push({ champ: 'champ-source', texte: 'La source est trop courte : 3 caractères au moins.' });
     return e;
@@ -523,10 +558,10 @@
     } else if (step === 1) {
       body = '<span class="kicker">Le principe</span><h2 class="onb__title">Comment fonctionne Sentia ?</h2><div class="onb__rule"></div>' +
         '<p class="sheet__lead">Chaque actualité est synthétisée en trois niveaux pour comprendre rapidement ce qui compte.</p>' +
-        '<ol class="steps">' +
-          '<li><span class="steps__n">01</span><div><strong>Fait</strong><span>Novartis relève ses prévisions annuelles.</span></div></li>' +
-          '<li><span class="steps__n">02</span><div><strong>Impact</strong><span>Le titre progresse après l’annonce.</span></div></li>' +
-          '<li><span class="steps__n">03</span><div><strong>Analyse</strong><span>Ce que cela change, en quelques lignes.</span></div></li></ol>';
+        '<div class="onb__lignes">' +
+          '<div class="lecture__ligne"><span>Fait :</span><p>Novartis relève ses prévisions annuelles.</p></div>' +
+          '<div class="lecture__ligne"><span>Impact :</span><p>Le titre progresse après l’annonce.</p></div>' +
+          '<div class="lecture__ligne"><span>Analyse :</span><p>Ce que cela change, en quelques lignes.</p></div></div>';
       foot = '<button class="btn" data-action="onb-next">Configurer mon fil →</button>' +
         '<button class="sheet__cancel" data-action="onb-prev">Retour</button>';
     } else {
@@ -825,12 +860,46 @@
     const t = e.target.closest('[data-action]');
     if (t && actions[t.dataset.action]) actions[t.dataset.action](t, e);
   });
+  // Curseur et champ chiffré sont liés : l'un déplace l'autre
+  document.addEventListener('input', (e) => {
+    if (e.target.id === 'champ-pourcent') {
+      const n = Number(e.target.value);
+      $('champ-valeur').value = (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n).toFixed(1).replace('.', ',').replace(',0', '');
+    } else if (e.target.id === 'champ-valeur') {
+      const n = Number(e.target.value.replace(',', '.').replace('−', '-'));
+      if (!isNaN(n) && e.target.value.trim() !== '') $('champ-pourcent').value = Math.max(-20, Math.min(20, n));
+    }
+  });
+  // Liste d'entreprises avec logos (un <select> natif ne peut pas afficher d'images)
+  function fermerListe() {
+    const l = document.querySelector('.liste__choix'), b = $('champ-societe');
+    if (l) l.hidden = true;
+    if (b) b.setAttribute('aria-expanded', 'false');
+  }
+  document.addEventListener('click', (e) => {
+    const bouton = e.target.closest('#champ-societe'), option = e.target.closest('.liste__option');
+    if (bouton) {
+      const l = document.querySelector('.liste__choix');
+      l.hidden = !l.hidden;
+      bouton.setAttribute('aria-expanded', String(!l.hidden));
+    } else if (option) {
+      const n = NEWS.find((x) => x.company === option.dataset.societe), b = $('champ-societe');
+      b.value = n.company;
+      b.innerHTML = logoPuce(n) + '<span class="liste__texte">' + n.company + '</span>';
+      b.removeAttribute('aria-invalid');
+      document.querySelectorAll('.liste__choix [role=option]').forEach((li) => li.setAttribute('aria-selected', String(li.firstChild === option)));
+      fermerListe();
+      b.focus();
+    } else if (!e.target.closest('.liste')) fermerListe();
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.querySelector('.liste__choix:not([hidden])')) { e.stopPropagation(); fermerListe(); } }, true);
+
   document.addEventListener('submit', (e) => {
     if (e.target.id !== 'form-proposer') return;
     e.preventDefault();
     const v = {
-      titre: $('champ-titre').value.trim(), secteur: $('champ-secteur').value, impact: $('champ-impact').value,
-      pourcent: $('champ-pourcent').value.trim(), source: $('champ-source').value.trim()
+      titre: $('champ-titre').value.trim(), societe: $('champ-societe').value, secteur: $('champ-secteur').value, impact: $('champ-impact').value,
+      valeur: $('champ-valeur').value.trim(), source: $('champ-source').value.trim(), contenu: $('champ-contenu').value.trim()
     };
     const erreurs = verifierProposition(v);
     const zone = $('erreurs');
@@ -851,6 +920,27 @@
     }
   });
   // La version change (Avant / Après) : on redessine l'écran
+  // Le nom de la société tient toujours sur une ligne : on réduit la police (jusqu'à 10 px) s'il est trop long.
+  // Si 10 px ne suffit pas, le nom repasse sur deux lignes plutôt que d'être coupé.
+  function ajusterNoms() {
+    document.querySelectorAll('.carte-fil__qui b').forEach((b) => {
+      b.style.fontSize = ''; b.style.whiteSpace = '';
+      let taille = parseFloat(getComputedStyle(b).fontSize);
+      while (b.scrollWidth > b.clientWidth + 1 && taille > 10) { taille -= 0.5; b.style.fontSize = taille + 'px'; }
+      if (b.scrollWidth > b.clientWidth + 1) b.style.whiteSpace = 'normal';
+    });
+  }
+  let ajustagePrevu = false;
+  function prevoirAjustage() {
+    if (ajustagePrevu) return;
+    ajustagePrevu = true;
+    requestAnimationFrame(() => { ajustagePrevu = false; ajusterNoms(); });
+  }
+  new MutationObserver(prevoirAjustage).observe(document.body, { childList: true, subtree: true });
+  window.addEventListener('resize', prevoirAjustage);
+  if (window.ResizeObserver) new ResizeObserver(prevoirAjustage).observe($('view'));   // la largeur change (animation d'entrée, rotation…)
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(prevoirAjustage);
+
   window.addEventListener('sentia:affichage', () => { if (!state.chargement) render(); });
 
   // Le geste « glisser vers le bas » demande la fermeture (le panneau est déjà sorti de l'écran)
@@ -1028,6 +1118,12 @@ document.addEventListener('scroll', (e) => {
   const i = Math.round(piste.scrollLeft / piste.clientWidth);
   const points = piste.parentElement.querySelectorAll('.carrousel__points span');
   points.forEach((p, k) => p.classList.toggle('actif', k === i));
+  // On ne reste jamais entre deux cartes : après le geste, la piste va à la carte la plus proche
+  clearTimeout(piste._calage);
+  piste._calage = setTimeout(() => {
+    const cible = Math.round(piste.scrollLeft / piste.clientWidth) * piste.clientWidth;
+    if (Math.abs(piste.scrollLeft - cible) > 1) piste.scrollTo({ left: cible, behavior: 'smooth' });
+  }, 140);
 }, true);
 
 // Filtres : après un clic, la pastille active reste visible dans la barre qui défile
