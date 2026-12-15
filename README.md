@@ -7,8 +7,10 @@ Site : https://rmartinez.eleves.mediamatique.ch/sentia/
 ## Écarts avec la maquette
 
 - La maquette avait 3 écrans (fil, favoris, proposer). Le fil a aussi une recherche, des filtres par secteur, une carte « À la une » et une lecture plein écran : le brief les demandait sans les dessiner.
-- « Proposer une actualité » n'est pas un écran : c'est une feuille qui s'ouvre avec le bouton + de l'en-tête, pour garder le fil sous les yeux.
+- « Proposer une actualité » est une page plein écran ouverte par le bouton + de la barre du bas, avec une liste d'entreprises (logos), un curseur de variation de −20 à +20 % et un champ « Contenu ».
 - Le fond est presque noir au lieu de blanc et gris clair (le thème clair existe dans Paramètres). Le vert de la hausse est devenu un gris sobre : la hausse est dite par une flèche et le signe +.
+- Une seule police dans la version Après (celle du système) au lieu de deux : une seule typographie rend la hiérarchie plus claire. Les fichiers de `fonts/` servent à la version Avant.
+- Le bouton « Proposer une actualité » est dans la barre du bas (un +), et les boutons du haut sont placés de part et d'autre de l'île dynamique, à sa hauteur.
 - Le Trust Score en pourcentage a été retiré des cartes : un chiffre de fiabilité précis sans méthode de calcul était trompeur.
 
 ## Ce que j'ai ajouté
@@ -38,9 +40,15 @@ Les logos d'entreprises sont dans `logos/`. Ce sont des marques de leurs propri�
 - Swisscom : `Swisscom_Logo_2025.svg` · Sika : `Logo_Sika_AG.svg` · SIX : `SIX_Swiss_Exchange_logo.svg` (recadré)
 - Swiss Re : `Swiss_Re_2013_logo.svg` (recadré) · Swatch Group : `Swatch_Group.svg` · Zurich : `Zurich_Insurance_Group_logo.svg`
 - Lonza : redessiné à la main d'après `Lonza_Logo.svg` · BNS : `SNB-Logo-positiv-blau.svg`
-- **Nestlé (`nesn.svg`) et UBS (`ubsg.svg`) : source non notée au moment de l'ajout, à retrouver.**
+- **Nestlé** (`nesn.svg`) : logo officiel tel que publié sur Wikipédia en français, fichier `Logo_Nestle.svg`, indiqué « marque déposée » ; le même groupe a aussi un `Nestlé_textlogo.svg` sur Wikimedia Commons, « Public domain », marque déposée.
+- **UBS** (`ubsg.svg`) : logo officiel, version publiée sur Wikimedia Commons sous le nom `UBS_Logo.png` (auteur : UBS, « Public domain », marque déposée).
+- Pour ces deux logos, mes fichiers SVG sont des copies converties : je n'ai pas pu prouver qu'ils sont identiques octet par octet aux fichiers de Commons, d'où le mot « version publiée ».
 
-Polices : Montserrat et Newsreader, fichiers dans `fonts/` (licence SIL Open Font).
+Polices : Montserrat et Newsreader (version Avant), fichiers dans `fonts/`, licence SIL Open Font.
+
+## Ce que le test croisé a changé
+
+Davin Burkhart a testé Sentia. Ce qui a été modifié ensuite : la hiérarchie visuelle (retravaillée, avec une seule typographie), la place des boutons (le + dans la barre du bas ; favoris et recherche d'un côté de l'île dynamique, le logo de l'autre, à sa hauteur) et les nombres d'actualités en pastille. Détail dans `TESTS.md`.
 
 ## Journal IA
 

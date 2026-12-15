@@ -10,7 +10,7 @@ Brief : `Projet Finance/Design/brief.md`. Trois écrans du brief :
 
 - **Fil** : cartes avec titre, secteur, variation en %, recherche et filtres. Dans le site : l'écran d'accueil (`index.html`, fonctions `viewHome` et `carteFil`).
 - **Mes favoris** : les cartes enregistrées avec le signet (`viewWatchlist`, `localStorage`).
-- **Proposer une actualité** : formulaire titre, sujet, impact, %, source (`proposerHtml`, bouton + de l'en-tête). Changement : feuille au lieu d'écran, pour ne pas quitter le fil.
+- **Proposer une actualité** : page avec sujet, impact, entreprise (liste avec logos), titre, variation (curseur −20 à +20 %), source, contenu (`proposerHtml`, bouton + de la barre du bas).
 
 ## 3. Les cinq critères
 
@@ -25,10 +25,10 @@ Mesures faites dans le navigateur à 375 px de large, thème sombre et clair ide
 ## 4. Ce que le test a changé
 
 - Test du 15 décembre 2026 : la recherche « nestle » (sans accent) ne trouvait rien alors que « Nestlé » existe. Corrigé dans le commit `420c2b2` ; « nestle » donne maintenant 1 résultat.
-- À compléter avec le test d'un·e camarade (voir `TESTS.md`).
+- Test croisé (Davin Burkhart) : hiérarchie visuelle à revoir → retravaillée, avec une seule typographie ; bouton « Proposer » déplacé dans la barre du bas ; boutons du haut de part et d'autre de l'île dynamique. Détail dans `TESTS.md`.
 
 ## 5. Ce qui reste faible
 
 - Le petit texte (13 px dans la lecture, 12 px pour l'âge) est sous les 16 px : lisible pour moi, plus dur pour un public âgé. À agrandir.
 - Les actualités sont des fiches de démonstration.
-- Aucun test avec une vraie personne n'est encore consigné.
+- Un seul test croisé a été fait ; il en faudrait un autre après les dernières modifications.
