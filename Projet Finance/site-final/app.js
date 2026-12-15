@@ -341,6 +341,7 @@
   function viewWatchlist() {
     const list = trier(NEWS.filter((n) => state.saved.indexOf(n.id) > -1));
     return '<h1 class="section-title">Mes favoris</h1>' +
+      '<button class="btn btn--ghost proposer" data-action="proposer" aria-label="Proposer une actualité">+ Proposer une actualité</button>' +
       (list.length
         ? '<ul class="feed">' + list.map((n) => card(n)).join('') + '</ul>'
         : emptyBlock('Rien à lire plus tard', 'Enregistrez une actualité avec le signet pour la retrouver ici.', '<button class="btn" data-action="route" data-route="home">Voir le fil</button>'));
@@ -462,6 +463,46 @@
       '<h2 class="sheet__title">À propos de Sentia</h2>' +
       '<p class="sheet__lead">L’actualité financière suisse, analysée simplement : chaque information est résumée en Fait, Impact et Analyse. Les contenus de cette maquette sont fictifs.</p>' +
       '<button class="btn btn--ghost" data-action="sheet-close">Fermer</button></div>';
+  }
+
+  // Formulaire « Proposer une actualité » (écran 3 du brief) : validé en JavaScript,
+  // les erreurs s'écrivent dans la zone #erreurs, jamais dans une fenêtre alert.
+  function proposerHtml() {
+    const secteurs = CATEGORIES.map((c) => '<option value="' + c.key + '">' + c.label + '</option>').join('');
+    return '<div class="sheet" role="dialog" aria-modal="true" aria-label="Proposer une actualité"><div class="sheet__grip"></div>' +
+      '<h2 class="sheet__title">Proposer une actualité</h2>' +
+      '<form id="form-proposer" class="form" novalidate>' +
+        '<label for="champ-titre">Titre (38 caractères au plus)</label>' +
+        '<input id="champ-titre" name="titre" type="text" aria-describedby="erreurs">' +
+        '<label for="champ-secteur">Sujet</label>' +
+        '<select id="champ-secteur" name="secteur" aria-describedby="erreurs"><option value="">Choisir un sujet</option>' + secteurs + '</select>' +
+        '<label for="champ-impact">Impact</label>' +
+        '<select id="champ-impact" name="impact" aria-describedby="erreurs"><option value="">Choisir un impact</option><option value="hausse">Hausse</option><option value="baisse">Baisse</option><option value="stable">Stable</option></select>' +
+        '<label for="champ-pourcent">Variation en % (de 0 à 20)</label>' +
+        '<input id="champ-pourcent" name="pourcent" type="text" inputmode="decimal" autocomplete="off" aria-describedby="erreurs">' +
+        '<label for="champ-source">Source</label>' +
+        '<input id="champ-source" name="source" type="text" aria-describedby="erreurs">' +
+        '<div id="erreurs" role="alert" tabindex="-1"></div>' +
+        '<button class="btn" type="submit">Envoyer</button>' +
+        '<button class="btn btn--ghost" type="button" data-action="sheet-close">Annuler</button>' +
+      '</form></div>';
+  }
+
+  // Les règles : chacune a son propre message, écrit dans la zone #erreurs
+  function verifierProposition(v) {
+    const e = [];
+    if (v.titre === '') e.push({ champ: 'champ-titre', texte: 'Écrivez un titre.' });
+    else if (v.titre.length < 8) e.push({ champ: 'champ-titre', texte: 'Le titre est trop court : 8 caractères au moins (il en a ' + v.titre.length + ').' });
+    else if (v.titre.length > 38) e.push({ champ: 'champ-titre', texte: 'Le titre est trop long : 38 caractères au plus (il en a ' + v.titre.length + ').' });
+    if (v.secteur === '') e.push({ champ: 'champ-secteur', texte: 'Choisissez un sujet.' });
+    if (v.impact === '') e.push({ champ: 'champ-impact', texte: 'Choisissez un impact : hausse, baisse ou stable.' });
+    const nombre = Number(v.pourcent.replace(',', '.'));
+    if (v.pourcent === '') e.push({ champ: 'champ-pourcent', texte: 'Écrivez la variation en pourcents.' });
+    else if (isNaN(nombre)) e.push({ champ: 'champ-pourcent', texte: 'La variation doit être un nombre, par exemple 1,5.' });
+    else if (nombre < 0 || nombre > 20) e.push({ champ: 'champ-pourcent', texte: 'La variation doit être comprise entre 0 et 20 %.' });
+    if (v.source === '') e.push({ champ: 'champ-source', texte: 'Indiquez la source.' });
+    else if (v.source.length < 3) e.push({ champ: 'champ-source', texte: 'La source est trop courte : 3 caractères au moins.' });
+    return e;
   }
 
   function dots(step) { return '<div class="dots" aria-hidden="true">' + [0, 1, 2].map((i) => '<span' + (i === step ? ' aria-current="true"' : '') + '></span>').join('') + '</div>'; }
@@ -637,7 +678,7 @@
     det.classList.toggle('layer--detail-open', !!state.detail);
     sh.hidden = !state.sheet;
     sh.innerHTML = state.sheet === 'broker' ? brokerHtml() : state.sheet === 'about' ? aboutHtml() : state.sheet === 'reset' ? resetHtml()
-      : state.sheet === 'fiabilite' ? fiabiliteHtml() : '';
+      : state.sheet === 'fiabilite' ? fiabiliteHtml() : state.sheet === 'proposer' ? proposerHtml() : '';
     
     ob.hidden = state.onboarding === null;
     ob.classList.toggle('onb-static', prevOnb !== null && state.onboarding !== null);   // étape suivante : seul le contenu glisse
@@ -718,6 +759,7 @@
     },
     broker() { state.sheet = 'broker'; render(); },
     about() { state.sheet = 'about'; render(); },
+    proposer() { state.sheet = 'proposer'; render(); const c = $('champ-titre'); if (c) c.focus(); },
     'sheet-close'() { closeLayer('layer-sheet', () => { state.sheet = null; render(); }); },
     external(t) {                                         // maquette : pas de redirection réelle, mais on le dit
       closeLayer('layer-sheet', () => { state.sheet = null; render(); showToast('Démonstration : redirection vers ' + t.dataset.broker); });
@@ -777,6 +819,25 @@
   document.addEventListener('click', (e) => {
     const t = e.target.closest('[data-action]');
     if (t && actions[t.dataset.action]) actions[t.dataset.action](t, e);
+  });
+  document.addEventListener('submit', (e) => {
+    if (e.target.id !== 'form-proposer') return;
+    e.preventDefault();
+    const v = {
+      titre: $('champ-titre').value.trim(), secteur: $('champ-secteur').value, impact: $('champ-impact').value,
+      pourcent: $('champ-pourcent').value.trim(), source: $('champ-source').value.trim()
+    };
+    const erreurs = verifierProposition(v);
+    const zone = $('erreurs');
+    e.target.querySelectorAll('[aria-invalid]').forEach((c) => c.removeAttribute('aria-invalid'));
+    if (erreurs.length) {
+      zone.innerHTML = '<ul>' + erreurs.map((x) => '<li>' + x.texte + '</li>').join('') + '</ul>';
+      erreurs.forEach((x) => $(x.champ).setAttribute('aria-invalid', 'true'));
+      $(erreurs[0].champ).focus();                       // le focus va au premier champ à corriger
+      return;
+    }
+    zone.textContent = '';
+    closeLayer('layer-sheet', () => { state.sheet = null; render(); showToast('Merci, « ' + v.titre + ' » est enregistrée. (Démonstration : elle n’est pas publiée.)'); });
   });
   document.addEventListener('input', (e) => {
     if (e.target.id === 'q') {

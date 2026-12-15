@@ -2009,3 +2009,20 @@ html[data-version="apres"][data-theme="dark"] .masthead .icon-btn { color: #f4f4
 /* hors accueil, l'en-tête reste dans le flux */
 html[data-version="apres"]:not([data-route="home"]) .masthead { position: relative; }
 html[data-version="apres"] .sheet-full__foot .btn { padding-top: 13px; padding-bottom: 15px; }
+
+/* Formulaire « Nous écrire » : champs et zone #erreurs */
+.form { display: grid; gap: var(--space-1); }
+.form label { font-size: var(--text-sm); font-weight: 600; margin-top: var(--space-1); }
+.form input, .form textarea, .form select {
+  width: 100%; font: inherit; font-size: var(--text-md); color: var(--color-text);
+  background: var(--color-surface); border: 1px solid var(--color-text-muted); border-radius: var(--radius-card); padding: var(--space-1) var(--space-2);
+}
+.form [aria-invalid="true"] { border-color: var(--color-down, #b3261e); border-width: 2px; }
+.form input:focus-visible, .form textarea:focus-visible, .form select:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+#erreurs:empty { display: none; }
+#erreurs { color: var(--color-down, #b3261e); font-size: var(--text-sm); }
+#erreurs ul { margin: 0; padding-left: 1.2em; }
+#erreurs li::marker { content: "⚠ "; }
+.form .btn { margin-top: var(--space-1); }
+
+.proposer { margin: 0 0 var(--space-2); }
