@@ -147,9 +147,14 @@
 
   // Pastille de l'action : logo de l'entreprise (champ « image » de data.json) ; sans image,
   // ou si le fichier manque, les lettres restent affichées (voir l'écouteur « error » plus bas).
+  // Le cadre du fichier Swiss Re est trop étroit et coupe le nom : on affiche le logo entier
+  function logo(n) {
+    return n.ticker === 'SREN' && editorial() ? n.image + '#svgView(viewBox(0,0,1510,355))' : n.image;
+  }
+
   function pastille(n) {
     return '<span class="monogram serif" aria-hidden="true">' +
-      (n.image ? '<img class="monogram__logo" src="' + n.image + '" alt="" width="28" height="28" decoding="async">' : '') +
+      (n.image ? '<img class="monogram__logo" src="' + logo(n) + '" alt="" width="28" height="28" decoding="async">' : '') +
       '<span class="monogram__lettres">' + n.mono + '</span></span>';
   }
 
@@ -244,6 +249,13 @@
   // Couleur principale de chaque entreprise (chartes publiques), pour le fond d'À la une
   const MARQUES = { UBSG: '#c4001a', NESN: '#5a4a3c', NOVN: '#0460a9', ABBN: '#d4000d', ROG: '#0b41cd', ZURN: '#2167ae', SREN: '#1f5f4f', LOGN: '#007fa8', SCMN: '#1a2a6c', SIKA: '#b88a00', GIVN: '#a30330', PGHN: '#7a1f2b', LONN: '#0f2f5f', HOLN: '#0a3a6b', UHR: '#2b2b2b', CFR: '#3d3d3d', BNS: '#a11', SMI: '#c8102e' };
 
+  // Dans le fil, le rouge veut dire « baisse » : une marque rouge en hausse ou stable passe en gris neutre
+  const MARQUES_ROUGES = ['UBSG', 'ABBN', 'GIVN', 'PGHN', 'BNS', 'SMI'];
+  function couleurUne(n) {
+    if (n.change >= 0 && MARQUES_ROUGES.indexOf(n.ticker) > -1) return '#3d3d3d';
+    return MARQUES[n.ticker] || '#1c2a40';
+  }
+
   // À la une : jusqu'à 3 actualités, à faire glisser (défilement natif, accrochage CSS)
   function carrouselUne(unes) {
     if (!unes.length) return '';
@@ -254,7 +266,7 @@
   }
 
   function carteUne(n) {
-    return '<button class="une" style="--marque:' + (MARQUES[n.ticker] || '#1c2a40') + '" data-action="open" data-id="' + n.id + '">' +
+    return '<button class="une" style="--marque:' + couleurUne(n) + '" data-action="open" data-id="' + n.id + '">' +
       '<span class="une__societe">' + pastille(n) + '<span>' + n.company + ' · ' + n.age + '</span></span>' +
       '<span class="une__grand">' + delta(n.change) + '</span>' +
       courbe(n) +
@@ -361,13 +373,27 @@
         : emptyBlock('Rien à lire plus tard', 'Enregistrez une actualité avec le signet pour la retrouver ici.', '<button class="btn" data-action="route" data-route="home">Voir le fil</button>'));
   }
 
-  function viewNotifs() {
-    const chips = state.notifChips.map((c) =>
-      '<span class="chip">' + c + '<button data-action="chip" data-chip="' + c + '" aria-label="Retirer le filtre ' + c + '" class="icon-btn" style="width:24px;height:24px">' + icon('close') + '</button></span>').join('');
+  // Filtres actifs des alertes. Version Après : seulement « Urgentes », sinon les alertes non lues restent cachées
+  function filtresAlertes() {
+    return editorial() ? state.notifChips.filter((c) => c !== 'Banques') : state.notifChips;
+  }
+  function alertesAffichees() {
+    const filtres = filtresAlertes();
     let list = NEWS.filter((n) => n.urgent || n.unread);
-    if (state.notifChips.indexOf('Urgentes') > -1) list = list.filter((n) => n.urgent);
-    if (state.notifChips.indexOf('Banques') > -1) list = list.filter((n) => n.cats.indexOf('Banque') > -1);
-    list = trier(list);
+    if (filtres.indexOf('Urgentes') > -1) list = list.filter((n) => n.urgent);
+    if (filtres.indexOf('Banques') > -1) list = list.filter((n) => n.cats.indexOf('Banque') > -1);
+    // Version Après : la plus récente en premier
+    return editorial() ? list.sort((a, b) => b.dateIso.localeCompare(a.dateIso) || (a.ageMin - b.ageMin)) : trier(list);
+  }
+  // Le badge compte les alertes non lues que l'on trouve vraiment en ouvrant l'écran
+  function nbNonLues() {
+    return (editorial() ? alertesAffichees() : NEWS).filter((n) => n.unread).length;
+  }
+
+  function viewNotifs() {
+    const chips = filtresAlertes().map((c) =>
+      '<span class="chip">' + c + '<button data-action="chip" data-chip="' + c + '" aria-label="Retirer le filtre ' + c + '" class="icon-btn" style="width:24px;height:24px">' + icon('close') + '</button></span>').join('');
+    const list = alertesAffichees();
     return '<h1 class="section-title">Alertes</h1>' +
       '<div class="chips">' + chips + '<button class="link-btn" data-action="route" data-route="settings">Paramètres des alertes</button></div>' +
       (list.length
@@ -391,9 +417,9 @@
       '<section class="group"><h2 class="kicker group__label">Alertes</h2>' +
         // Reflète les filtres réellement actifs sur l'écran Alertes (plus de texte écrit en dur)
         '<button class="row" data-action="route" data-route="notifs"><span class="row__main">Mes alertes<span class="row__sub">' +
-          (state.notifChips.length ? 'Filtres : ' + state.notifChips.join(' · ') : 'Toutes les alertes, sans filtre') + '</span></span>' + icon('chevron') + '</button></section>' +
+          (filtresAlertes().length ? 'Filtres : ' + filtresAlertes().join(' · ') : 'Toutes les alertes, sans filtre') + '</span></span>' + icon('chevron') + '</button></section>' +
       '<section class="group"><h2 class="kicker group__label">Apparence</h2>' +
-        '<div class="row"><span class="row__main">Mode ' + (state.dark ? 'sombre' : 'clair') + '</span>' +
+        '<div class="row"><span class="row__main">Mode ' + (state.dark || editorial() ? 'sombre' : 'clair') + '</span>' +
         '<button class="switch" role="switch" data-action="theme" aria-checked="' + state.dark + '" aria-label="Mode sombre"></button></div></section>' +
       '<section class="group"><h2 class="kicker group__label">Compte / Données</h2>' +
         '<button class="row" data-action="reset"><span class="row__main">Réinitialiser les préférences</span>' + icon('chevron') + '</button></section>' +
@@ -404,7 +430,7 @@
   }
 
   function tabbar() {
-    const unread = NEWS.filter((n) => n.unread).length;
+    const unread = nbNonLues();
     const tab = (route, ic, label, badge, extra) =>
       '<button class="tab' + (extra ? ' tab--extra' : '') + '" data-action="route" data-route="' + route + '"' + (state.route === route ? ' aria-current="page"' : '') + '>' +
       icon(ic) + '<span class="tab__label">' + label + '</span>' + (badge ? '<span class="tab__badge">' + badge + '<span class="sr-only"> non lues</span></span>' : '') + '</button>';
@@ -485,7 +511,7 @@
   // les erreurs s'écrivent dans la zone #erreurs, jamais dans une fenêtre alert.
   // Pastille blanche avec le logo en couleurs d'origine (ou les initiales)
   function logoPuce(n) {
-    return '<span class="form__logo" aria-hidden="true">' + (n.image ? '<img src="' + n.image + '" alt="" width="22" height="22">' : '<span>' + n.mono + '</span>') + '</span>';
+    return '<span class="form__logo" aria-hidden="true">' + (n.image ? '<img src="' + logo(n) + '" alt="" width="22" height="22">' : '<span>' + n.mono + '</span>') + '</span>';
   }
   function proposerHtml() {
     const noms = NEWS.map((n) => n.company).filter((c, i, t) => t.indexOf(c) === i).sort((x, y) => x.localeCompare(y, 'fr'));
@@ -684,7 +710,7 @@
   function majBadge() {
     const onglet = document.querySelector('#tabs .tab[data-route="notifs"]');
     if (!onglet) return;
-    const nb = NEWS.filter((n) => n.unread).length;
+    const nb = nbNonLues();
     let badge = onglet.querySelector('.tab__badge');
     if (!nb) { if (badge) badge.remove(); return; }
     if (!badge) { badge = document.createElement('span'); badge.className = 'tab__badge'; onglet.appendChild(badge); }

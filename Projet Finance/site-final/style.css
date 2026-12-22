@@ -2256,3 +2256,7 @@ body.solo .comparateur { display: none; }
 .carrousel__piste, .filters { cursor: grab; }
 .glisse, .glisse * { cursor: grabbing !important; user-select: none; -webkit-user-select: none; }
 .carrousel__piste img, .filters img { -webkit-user-drag: none; user-drag: none; }
+
+/* La place du logo est réservée avant son chargement : le nom garde sa taille et ne bouge pas */
+html[data-version="apres"] .carte-fil__tete:not(.carte-fil__tete--sans) .carte-fil__qui { grid-column: 2; grid-row: 1; }
+html[data-version="apres"] .carte-fil__tete:not(.carte-fil__tete--sans) .carte-fil__chiffre { grid-column: 3; grid-row: 1; }
