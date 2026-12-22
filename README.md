@@ -16,7 +16,7 @@ Site : https://rmartinez.eleves.mediamatique.ch/sentia/
 ## Ce que j'ai ajouté
 
 - **Fait / Impact / Analyse** dans la lecture : Sophie a dit qu'elle veut savoir « si ça change quelque chose pour son portefeuille » sans lire 4 pages. Trois lignes, toujours dans le même ordre.
-- **Une courbe et une variation en % sur chaque carte** : elle voit d'un coup d'œil si le titre monte ou baisse, sans ouvrir.
+- **Une variation en % sur chaque carte, et une courbe sur les cartes « À la une »** : elle voit d'un coup d'œil si le titre monte ou baisse, sans ouvrir.
 - **Mes favoris et la recherche sans accent** (« nestle » trouve Nestlé) : elle lit dans le train, au pouce, et tape vite.
 - **Alternative écartée :** un fil « Classique » en liste dense avec tous les détails sur chaque ligne. Écarté parce que Sophie ferme l'onglet devant un mur de texte ; la version « Après » garde une idée par carte.
 
@@ -55,19 +55,19 @@ Davin Burkhardt a testé Sentia. Ce qui a été modifié ensuite : la hiérarchi
 ### 1. Le logo du fil
 - Prompt : « mets le logo de chaque société sur sa carte, sur fond sombre ».
 - Rendu : des logos inversés en blanc par un filtre CSS, certains devenus illisibles.
-- Correction à la main : j'ai retiré l'inversion automatique ; chaque logo garde ses couleurs.
+- Correction demandée : retirer l'inversion automatique ; chaque logo garde ses couleurs.
 - Vérifié : les 11 logos visibles sur le fil se chargent, aucune erreur 404.
 
 ### 2. Le design « sans traits »
 - Prompt : « fais un design plus épuré, comme Finary, sans slop IA ».
 - Rendu : des filets, des petits repères et du gras coloré partout.
-- Correction à la main : j'ai demandé de les enlever ; les zones se séparent par l'espace et le fond, pas par des traits.
+- Correction demandée : les enlever ; les zones se séparent par l'espace et le fond, pas par des traits.
 - Vérifié : sur 375 px et sur ordinateur, rien ne se chevauche.
 
 ### 3. La source dans la lecture
 - Prompt : « ajoute la source de l'actualité dans la lecture ».
 - Rendu : un gros bouton « Source » qui ressemblait à une action principale.
-- Correction à la main : la source est devenue un lien souligné, en fin de ligne ; il affiche seulement un message de démonstration, car les actualités sont des fiches de démo.
+- Correction demandée : la source est devenue un lien souligné, en fin de ligne ; il affiche seulement un message de démonstration, car les actualités sont des fiches de démo.
 - Vérifié : le bouton principal reste « Voir les courtiers ».
 
 ### 4. La recherche sans accent
