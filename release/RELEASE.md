@@ -1,5 +1,5 @@
 # Release
 
-- Date : 15 décembre 2026 (à mettre à jour à l'heure limite de la dernière séance)
+- Date : 22 décembre 2026
 - Adresse du site : https://rmartinez.eleves.mediamatique.ch/sentia/
-- Dernier commit : *à remplir avec le hash du commit « Release finale »*
+- Dernier commit : 611babc46ef5e31c07ec288b6df9e54a4e51d3dd
